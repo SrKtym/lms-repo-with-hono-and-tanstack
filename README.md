@@ -4,7 +4,6 @@
 
 - このプロジェクトは、[Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack)をベースに構築されています。
 - LMS-repoは、大学現場において学生と教員それぞれの学習・教育環境を向上させることを目的とした学習管理システムです。このWebサービスの対象ユーザーは大学生および大学教授を想定しています。ユーザーの属性に基づき、提供されるサービスは異なります。現時点でLMS-repoが提供するサービスは以下に列挙するとおりです。
-
   | 属性 |                                   機能                                   |
   | ---- | :----------------------------------------------------------------------: |
   | 学生 | 履修登録、時間割の作成、スケジュールの作成・編集、課題の提出、通知の受信 |
@@ -77,7 +76,93 @@ lms-repo-with-hono-and-tanstack/
 
 このWebアプリケーションの画面構成図（サイトマップ）は以下のようになります。サイト全体を「ランディングページ → カテゴリページ」の階層で整理し、URLに親子関係があるなら、サブページを`$`で表現します。図中の`$course-id`・`$assignment-id`はそれぞれ動的に変化する講義IDと課題IDを示すパスパラメータです。この画面構成図は機能単位（認証関連・学生用・教員用）でまとめられたWebページ群とそれらをリンクするヘッダメニューやボタンのみを表示しています。ボタンをクリックすることで指定されたリンクへ遷移するというシンプルな画面遷移のみを示しており、これはTanstack Routerにおいては`<Link />`コンポーネントで実装される部分にあたります。一方、副作用を伴うナビゲーション、すなわち`navigate()`、`redirect()`によるナビゲーションは次の画面遷移図で示します。
 
-![画面構成図](./docs/images/site-map.svg)
+凡例の色分け（ランディングは青、認証関連は緑、学生用・教員用は紫）に合わせ、`docs/images/site-map.svg` と同じページとリンクをMermaidで示すと次のとおりです。矢印のラベルは図中のボタンまたはカードです。ラベルのない矢印は、図にボタン名が付いていないリンクです。
+
+```mermaid
+flowchart TD
+    subgraph LP["ランディングページ"]
+        TOP["ランディング<br/>/"]
+    end
+
+    subgraph AUTH["認証関連ページ"]
+        SIGNIN["サインイン<br/>/sign-in"]
+        SIGNUP["サインアップ<br/>/sign-up"]
+        OTP["OTP/TOTP認証<br/>/verify-otp"]
+        RESET_REQ["パスワードの変更・再設定の申請<br/>/request-reset-password"]
+        RESET["パスワードの変更・再設定<br/>/reset-password"]
+        SET_2FA["2要素認証の設定<br/>/set-twofactor"]
+        PASSKEY["パスキーの追加<br/>/add-passkey"]
+    end
+
+    subgraph STUDENT["学生用ページ"]
+        NAV_S["ナビバー<br/>学生用レイアウト"]
+        DASH["ダッシュボード<br/>/dashboard"]
+        REG["履修登録<br/>/register-courses"]
+        MYC["履修一覧<br/>/my-courses"]
+        MYC_DETAIL["登録講義の詳細<br/>/my-courses/$course-id"]
+        ASGN["各講義の課題の詳細<br/>/my-courses/$course-id/assignments/$assignment-id"]
+        NOTIF["通知<br/>/notifications"]
+        SCHED["スケジュール<br/>/schedules"]
+        PROFILE_S["プロフィールと設定<br/>/profile"]
+    end
+
+    subgraph PROF["教員用ページ"]
+        NAV_P["ナビバー<br/>教員用レイアウト"]
+        PROF_TOP["講義管理<br/>/prof/my-courses"]
+        PROF_DETAIL["作成講義の詳細<br/>/prof/my-courses/$course-id"]
+        PROF_ASGN["各講義の課題の詳細<br/>/prof/my-courses/$course-id/assignments/$assignment-id"]
+        PROFILE_P["プロフィールと設定<br/>/profile"]
+    end
+
+    TOP -->|"「はじめての方」ボタン"| SIGNUP
+    TOP -->|"「ダッシュボードへ」ボタン"| DASH
+
+    SIGNIN -->|"「アカウントをお持ちでない方」ボタン"| SIGNUP
+    SIGNUP -->|"「アカウントをお持ちの方」ボタン"| SIGNIN
+    SIGNIN -->|"「パスワードをお忘れの方」ボタン"| RESET_REQ
+    RESET_REQ -->|"「サインインに戻る」ボタン"| SIGNIN
+    RESET_REQ --> RESET
+    RESET -->|"「サインインに戻る」ボタン"| SIGNIN
+    SIGNIN --> OTP
+    SIGNIN --> DASH
+    OTP --> DASH
+    SIGNUP --> SET_2FA
+    SET_2FA -->|"「今はしない」ボタン"| PASSKEY
+    PASSKEY -->|"「今はしない」ボタン"| DASH
+
+    NAV_S -->|"「ダッシュボード」ボタン"| DASH
+    NAV_S -->|"「履修登録」ボタン"| REG
+    NAV_S -->|"「履修一覧」ボタン"| MYC
+    NAV_S -->|"「通知」ボタン"| NOTIF
+    NAV_S -->|"「スケジュール」ボタン"| SCHED
+    NAV_S -->|"「プロフィールと設定」ボタン"| PROFILE_S
+    MYC -->|"「詳細を見る」ボタン"| MYC_DETAIL
+    MYC -->|"「履修登録へ」ボタン"| REG
+    MYC_DETAIL -->|"「戻る」ボタン"| MYC
+    MYC_DETAIL -->|"「課題名」カード"| ASGN
+    ASGN -->|"「戻る」ボタン"| MYC_DETAIL
+
+    NAV_P -->|"「講義管理」ボタン"| PROF_TOP
+    NAV_P -->|"「プロフィールと設定」ボタン"| PROFILE_P
+    PROF_TOP -->|"「詳細を見る」ボタン"| PROF_DETAIL
+    PROF_DETAIL -->|"「戻る」ボタン"| PROF_TOP
+    PROF_DETAIL -->|"「課題名」カード"| PROF_ASGN
+    PROF_ASGN -->|"「戻る」ボタン"| PROF_DETAIL
+
+    PROFILE_S -->|"「設定ページへ」ボタン"| SET_2FA
+    PROFILE_S -->|"「設定ページへ」ボタン"| PASSKEY
+    PROFILE_P -->|"「設定ページへ」ボタン"| SET_2FA
+    PROFILE_P -->|"「設定ページへ」ボタン"| PASSKEY
+
+    classDef landing fill:#DAE8FC,stroke:#6c8ebf,color:#000
+    classDef auth fill:#D5E8D4,stroke:#82b366,color:#000
+    classDef app fill:#E1D5E7,stroke:#9673a6,color:#000
+    classDef nav fill:#FFF2CC,stroke:#d6b656,color:#000
+    class TOP landing
+    class SIGNIN,SIGNUP,OTP,RESET_REQ,RESET,SET_2FA,PASSKEY auth
+    class DASH,REG,MYC,MYC_DETAIL,ASGN,NOTIF,SCHED,PROFILE_S,PROF_TOP,PROF_DETAIL,PROF_ASGN,PROFILE_P app
+    class NAV_S,NAV_P nav
+```
 
 ## 画面遷移図
 
@@ -102,10 +187,10 @@ flowchart TD
     SIGNIN -->|ソーシャルログイン成功| DASH_GUARD
     SIGNIN -->|パスキー認証成功| DASH_GUARD
     VERIFY -->|OTP認証成功| DASH_GUARD
-    SIGNIN <-.->|リンク| SIGNUP
-    SIGNIN <-.->|リンク| RESET_REQ
+    SIGNIN <--> SIGNUP
+    SIGNIN <--> RESET_REQ
     RESET_REQ -->|本人確認メール送信| RESET
-    RESET -.->|リンク| SIGNIN
+    RESET <--> SIGNIN
     SIGNUP -->|本人確認メール送信| SET_2FA
     SET_2FA -->|2FA設定またはスキップ| ADD_PASSKEY
     ADD_PASSKEY -->|パスキー追加またはスキップ| DASH_GUARD
@@ -150,11 +235,9 @@ flowchart TD
     NAV --> MYC
     NAV --> SCHED
     NAV --> NOTIF
-    MYC -->|講義を選択| MYC_DETAIL
-    MYC -->|「履修登録へ」リンク| REG
-    MYC_DETAIL -->|「戻る」| MYC
-    MYC_DETAIL -->|課題を選択| ASGN_DETAIL
-    ASGN_DETAIL -->|「戻る」| MYC_DETAIL
+    MYC <--> MYC_DETAIL
+    MYC --> REG
+    MYC_DETAIL <--> ASGN_DETAIL
 ```
 
 ### 教員ユーザーのフロー
@@ -165,10 +248,8 @@ flowchart TD
     PROF_DETAIL["/prof/my-courses/:courseId 講義詳細"]
     PROF_ASGN_DETAIL["/prof/my-courses/:courseId/assignments/:assignmentId<br/>課題詳細・採点"]
 
-    PROF_TOP -->|講義を選択| PROF_DETAIL
-    PROF_DETAIL -->|「戻る」| PROF_TOP
-    PROF_DETAIL -->|課題を選択| PROF_ASGN_DETAIL
-    PROF_ASGN_DETAIL -->|「戻る」| PROF_DETAIL
+    PROF_TOP <--> PROF_DETAIL
+    PROF_DETAIL <--> PROF_ASGN_DETAIL
 ```
 
 ## 外部連携（WebAPI）仕様書
@@ -177,7 +258,7 @@ flowchart TD
 
 ### 共通仕様
 
-- **認証**：Better-AuthのセッションCookieを使用します。`/api/auth/*` はBetter-Authが処理し、その他の `/api/*` エンドポイントは認証ミドルウェアによりセッションが必須です（未認証時は `401 {"error": "not authenticated"}`）
+- **認証**：Better-AuthのセッションCookieを使用します。`/api/auth/`* はBetter-Authが処理し、その他の `/api/*` エンドポイントは認証ミドルウェアによりセッションが必須です（未認証時は `401 {"error": "not authenticated"}`）
 - **認可**：エンドポイントごとに `student` / `professor` / `admin` のロール制限、および講義・課題へのアクセス権チェック（`requireRole`、`requireCourseAccess`、`requireAssignmentAccess`）を行います。権限不足時は `403` または `404` を返します
 - **バリデーション**：リクエストボディ・クエリはZodスキーマで検証し、失敗時は複数のエラーがある場合、最初のエラーのメッセージを `400 {"error": "<最初のエラーメッセージ>"}` として返します
 - **公開エンドポイント**：`POST /api/notifications/reminder` のみ認証不要で、Google Cloud SchedulerからのOIDCトークンで保護されます
@@ -614,6 +695,7 @@ appendWindowsPath = false
 ```bash
 bun run dev
 ```
+
 本プロジェクトではPostgreSQLデータベースを使用するので、その構築も行います。Dockerコンテナ上でPostgreSQLを起動するため、事前にDockerをインストールしておく必要があります。インストール済みの場合は、必要な環境変数を記述した.env.db.devファイルをpackages/dbに作成し、以下のコマンドを実行してデータベースを起動します。
 
 ```bash
@@ -658,10 +740,14 @@ bun run db:seed
 9. パフォーマンスが良い
 10. セキュリティが考慮されている
 
-はじめにインフラ層について見ていきます。この層での技術選定で最も重視したのは1の予算制約です。Google CloudにはCloud SQLと呼ばれるマネージドRDBがありますが、有料のためSupabaseで代用しました。無料で利用できるクラウドデータベースは他にもありますが、Supabaseではリージョンを東京（asia-northeast1）に指定でき、Cloud RunやCloud Storageのリージョンと一致させることができます。このため、データ転送時のレイテンシを抑えることができるというメリットを享受できます。フロントエンドアプリケーションのデプロイ先として選んだCloudflareはパフォーマンスとセキュリティの面で優れています。Contents Delivery Network（CDN）による高速なコンテンツ配信が可能で、グローバルユーザーへのアクセス速度を向上させることができます。また、SSL/TLS証明書の自動発行・更新が可能で、Web Application Firewall（WAF）によるセキュリティ保護、DDoS攻撃セキュリティ保護、DDoS攻撃対策も提供されます。なお、Cloudflareは権威DNSサーバーとしても利用しています。  
-アプリケーション層で使用するフレームワークにはReactやHonoを選びました。Reactはモダンなフロントエンド開発に適したライブラリであり、Honoは軽量で高速なWebフレームワークです。プロジェクト全体でTypeScriptを使用するなら、型安全性を高め、開発効率と保守性を両立させるうえでこの組み合わせが良いと考えました。このフルスタックアプリケーションはSingle Page Application（SPA）として設計されています。すなわち、サーバーサイド（Cloudflare）から単一のWebページを構成するHTML、CSS、JavaScriptを配信し、クライアントサイドにおいてユーザー操作に応じたデータの送受信やUIの更新を行います。SPAではHistoryAPIを使った画面遷移を実装するためにルーターが必要になります。このルーターにも選択肢が複数ありますが、型安全性の観点から優れているTanstack Routerを採用しました。SPAの画面描画はクライアント上で行われるため（CSR）、初期表示の遅さや検索エンジンにインデックスされにくいという問題があります。根本的な解決策にはならないですが、Tanstack Routerのプリフェッチ機能を活用することでユーザーがページ遷移する前に必要なデータを事前に取得し、表示を高速化することができます。クライアントからデータを取得したり、更新したりする際にはデータベースへアクセスする必要がありますが、この仲介をHonoで構築されたWeb APIが担います。Hono以外にも候補はありましたが、TypeScriptと相性がよく、軽量で高速、Web標準に準拠した設計であることからHonoを選択しました。サーバーサイドでJavaScriptを実行するためには、JavaScriptランタイムが必要です。このプロジェクトではBunを採用しました。運用実績やエコシステムの充実性を考慮するとNode.jsの方が優位ですが、新規の個人開発においてはBunの方が向いていると考えました。JavaScriptランタイムとしてだけではなく、パッケージマネージャーやビルドツールとしても利用できるため、開発効率を高めることができます。  
-その他、開発ツールについてもいくつか言及します。Dockerは開発用のデータベースや
+はじめにインフラ層について見ていきます。この層での技術選定で最も重視したのは1の予算制約です。Google CloudにはCloud SQLと呼ばれるマネージドRDBがありますが、有料のためSupabaseで代用しました。無料で利用できるクラウドデータベースは他にもありますが、Supabaseではリージョンを東京（asia-northeast1）に指定でき、Cloud RunやCloud Storageのリージョンと一致させることができます。このため、データ転送時のレイテンシを抑えることができるというメリットを享受できます。フロントエンドアプリケーションのデプロイ先として選んだCloudflareはパフォーマンスとセキュリティの面で優れています。CDN（Content Delivery Network）による高速なコンテンツ配信が可能で、グローバルユーザーへのアクセス速度を向上させることができます。また、SSL/TLS証明書の自動発行・更新が可能で、WAF（Web Application Firewall）によるセキュリティ保護、DDoS攻撃セキュリティ保護、DDoS攻撃対策も提供されます。なお、Cloudflareは権威DNSサーバーとしても利用しています。  
+アプリケーション層で使用するフレームワークにはReactやHonoを選びました。Reactはモダンなフロントエンド開発に適したライブラリであり、Honoは軽量で高速なWebフレームワークです。プロジェクト全体でTypeScriptを使用するなら、型安全性を高め、開発効率と保守性を両立させるうえでこの組み合わせが良いと考えました。このフルスタックアプリケーションはSPA（Single Page Application）として設計されています。すなわち、サーバーサイド（Cloudflare）から単一のWebページを構成するHTML、CSS、JavaScriptを配信し、クライアントサイドにおいてユーザー操作に応じたデータの送受信やUIの更新を行います。SPAではHistoryAPIを使った画面遷移を実装するためにルーターが必要になります。このルーターにも選択肢が複数ありますが、型安全性の観点から優れているTanstack Routerを採用しました。SPAの画面描画はクライアント上で行われるため（CSR）、初期表示の遅さや検索エンジンにインデックスされにくいという問題があります。根本的な解決策にはならないですが、Tanstack Routerのプリフェッチ機能を活用することでユーザーがページ遷移する前に必要なデータを事前に取得し、表示を高速化することができます。クライアントからデータを取得したり、更新したりする際にはデータベースへアクセスする必要がありますが、この仲介をHonoで構築されたWeb APIが担います。Hono以外にも候補はありましたが、TypeScriptと相性がよく、軽量で高速、Web標準に準拠した設計であることからHonoを選択しました。サーバーサイドでJavaScriptを実行するためには、JavaScriptランタイムが必要です。このプロジェクトではBunを採用しました。運用実績やエコシステムの充実性を考慮するとNode.jsの方が優位ですが、新規の個人開発においてはBunの方が向いていると考えました。JavaScriptランタイムとしてだけではなく、パッケージマネージャーやビルドツールとしても利用できるため、開発効率を高めることができます。  
+その他、開発ツールについてもいくつか言及します。Dockerは開発用のデータベースやGoogle Cloud Storageのエミュレーター環境を構築するために使用しています。個人で開発するうえでは必須ではないかもしれませんが、多くの開発者に支持され、実務では使用する場面が多いと感じたのでこのプロジェクトでも導入してみました。DrizzleはTypeScript向けのORM（Object-Relational Mapping）です。データベースのCRUD操作を生のSQLではなく、型安全なTypeScriptのコードで記述できるため、開発効率と保守性を両立させることができます。Turborepoはモノレポ向けのツールです。複数のパッケージがプロジェクト内にある際に、それらの依存関係を解析して効率的にビルドやテストを実行できます。
 
 ## 工夫した点・苦労した点
 
+全体を通して工夫したことは、
+
 ## 反省点と今後の展望
+
+反省すべきことは複数ありますが、開発期間が長くなってしまったことはとりわけ大きな反省点です。開発期間が長くなってしまった理由は、どのような技術構成で作るかを十分に考えずに流行っているフレームワークなどを使って開発を進めたことやそれらの技術の学習に時間を要したことだと思います。私はHTML・CSS・JavaScriptの学習から始めてその流れでReact・Next.jsの学習を進めていたので、当初はNext.jsベースのフルスタックアプリケーションを作る予定でした。
