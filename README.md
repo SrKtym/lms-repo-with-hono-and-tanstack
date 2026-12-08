@@ -41,6 +41,15 @@ LMS-repoのシステム構成を以下に示します。フロントエンドと
 apps/webがフロントエンドアプリケーション、apps/serverがバックエンドアプリケーションに該当し、それぞれビルドされた後の成果物がCloudflare、Google Cloud Runにデプロイされます。
 
 ```mermaid
+---
+config:
+  themeVariables:
+    treeView:
+      labelColor: 'currentColor'
+      lineColor: 'currentColor'
+      iconColor: 'currentColor'
+      descriptionColor: 'currentColor'
+---
 treeView-beta
     lms-repo-with-hono-and-tanstack/ ## モノレポのルート
         .github/
