@@ -40,45 +40,37 @@ LMS-repoのシステム構成を以下に示します。フロントエンドと
 このプロジェクトの構成は、フロントエンドとバックエンドが1つのリポジトリにまとめられるモノレポ構成となっています。
 apps/webがフロントエンドアプリケーション、apps/serverがバックエンドアプリケーションに該当し、それぞれビルドされた後の成果物がCloudflare、Google Cloud Runにデプロイされます。
 
-```mermaid
----
-config:
-  themeVariables:
-    treeView:
-      labelColor: 'currentColor'
-      lineColor: 'currentColor'
-      iconColor: 'currentColor'
-      descriptionColor: 'currentColor'
----
-treeView-beta
-    lms-repo-with-hono-and-tanstack/ ## モノレポのルート
-        .github/
-            workflows/
-                deploy-cloud-run.yml ## Cloud Runへのデプロイ
-                deploy-cloudflare.yml ## Cloudflare Pagesへのデプロイ
-        apps/
-            web/ ## フロントエンドアプリケーション (React + TanStack Router)
-            server/ ## バックエンドアプリケーション (Hono)
-        packages/
-            api/ ## APIルート（Hono）
-            auth/ ## 認証・認可ロジック（Better Auth）
-            config/ ## packages/の共通設定
-            db/ ## データベース（postgres）のスキーマとクエリ
-            emails/ ## メールテンプレートとResendのインスタンス生成
-            env/ ## 環境変数の設定
-            shared/ ## プロジェクト全体で使用するユーティリティ関数など
-            ui/ ## Hero UIベースのコンポーネント
-        docker/
-            docker-compose.dev.yml ## Docker Composeの開発環境設定ファイル
-            docker-compose.test.yml ## Docker Composeのテスト環境設定ファイル
-        docs/
-            images/ ## 画像ファイル（サイトマップ・構成図など）
-        biome.json ## Biomeの設定ファイル
-        bun.lock ## Bunの依存関係ロックファイル
-        package.json ## ルートのパッケージ設定
-        tsconfig.json ## TypeScriptの共通設定
-        turbo.json ## Turborepoの設定ファイル
-        wrangler.jsonc ## Cloudflare Pagesの設定ファイル
+```
+lms-repo-with-hono-and-tanstack/
+├──.github/
+│   └── workflows/   # GitHub Actionsのワークフロー
+├── apps/
+│   ├── web/         # フロントエンドアプリケーション (React + TanStack Router)
+│   └── server/      # バックエンドアプリケーション (Hono)
+├── packages/
+│   ├── api/         # APIルート（Hono）
+│   ├── auth/        # 認証・認可ロジック（Better Auth）
+│   ├── config/      # packages/の共通設定
+│   ├── db/          # データベース（postgres）のスキーマとクエリ
+│   ├── emails/      # メールテンプレートとResendのインスタンス生成
+│   ├── env/         # 環境変数の設定
+│   ├── shared/      # プロジェクト全体で使用するユーティリティ関数など
+│   └── ui/          # Hero UIベースのコンポーネント
+│
+├── docker/
+│   ├── docker-compose.dev.yml  # Docker Composeの開発環境設定ファイル
+│   └── docker-compose.test.yml  # Docker Composeのテスト環境設定ファイル
+│
+├── docs/
+│   └── images/    # 画像ファイル（システム構成図・サイトマップなど）
+│
+│   （一部省略）
+│
+├── biome.json       # Biomeの設定ファイル
+├── bun.lock         # Bunの依存関係ロックファイル
+├── package.json     # ルートのパッケージ設定
+├── turbo.json       # Turborepoの設定ファイル
+└── wrangler.jsonc   # Cloudflare Pagesの設定ファイル
 ```
 
 ![デプロイフロー](./docs/images/deploy-flow.svg)
