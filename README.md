@@ -40,34 +40,36 @@ LMS-repoのシステム構成を以下に示します。フロントエンドと
 このプロジェクトの構成は、フロントエンドとバックエンドが1つのリポジトリにまとめられるモノレポ構成となっています。
 apps/webがフロントエンドアプリケーション、apps/serverがバックエンドアプリケーションに該当し、それぞれビルドされた後の成果物がCloudflare、Google Cloud Runにデプロイされます。
 
-```
-lms-repo-with-hono-and-tanstack/
-├──.github/
-│   └── workflows/   # GitHub Actionsのワークフロー
-├── apps/
-│   ├── web/         # フロントエンドアプリケーション (React + TanStack Router)
-│   └── server/      # バックエンドアプリケーション (Hono)
-├── packages/
-│   ├── api/         # APIルート（Hono）
-│   ├── auth/        # 認証・認可ロジック（Better Auth）
-│   ├── config/      # packages/の共通設定
-│   ├── db/          # データベース（postgres）のスキーマとクエリ
-│   ├── emails/      # メールテンプレートとResendのインスタンス生成
-│   ├── env/         # 環境変数の設定
-│   ├── shared/      # プロジェクト全体で使用するユーティリティ関数など
-│   └── ui/          # Hero UIベースのコンポーネント
-│
-├── docker/
-│   ├── docker-compose.dev.yml  # Docker Composeの開発環境設定ファイル
-│   └── docker-compose.test.yml  # Docker Composeのテスト環境設定ファイル
-│   ...
-│   ...
-│
-├── biome.json       # Biomeの設定ファイル
-├── bun.lock         # Bunの依存関係ロックファイル
-├── package.json     # ルートのパッケージ設定
-├── turbo.json       # Turborepoの設定ファイル
-└── wrangler.jsonc   # Cloudflare Pagesの設定ファイル
+```mermaid
+treeView-beta
+    lms-repo-with-hono-and-tanstack/ ## モノレポのルート
+        .github/
+            workflows/
+                deploy-cloud-run.yml ## Cloud Runへのデプロイ
+                deploy-cloudflare.yml ## Cloudflare Pagesへのデプロイ
+        apps/
+            web/ ## フロントエンドアプリケーション (React + TanStack Router)
+            server/ ## バックエンドアプリケーション (Hono)
+        packages/
+            api/ ## APIルート（Hono）
+            auth/ ## 認証・認可ロジック（Better Auth）
+            config/ ## packages/の共通設定
+            db/ ## データベース（postgres）のスキーマとクエリ
+            emails/ ## メールテンプレートとResendのインスタンス生成
+            env/ ## 環境変数の設定
+            shared/ ## プロジェクト全体で使用するユーティリティ関数など
+            ui/ ## Hero UIベースのコンポーネント
+        docker/
+            docker-compose.dev.yml ## Docker Composeの開発環境設定ファイル
+            docker-compose.test.yml ## Docker Composeのテスト環境設定ファイル
+        docs/
+            images/ ## 画像ファイル（サイトマップ・構成図など）
+        biome.json ## Biomeの設定ファイル
+        bun.lock ## Bunの依存関係ロックファイル
+        package.json ## ルートのパッケージ設定
+        tsconfig.json ## TypeScriptの共通設定
+        turbo.json ## Turborepoの設定ファイル
+        wrangler.jsonc ## Cloudflare Pagesの設定ファイル
 ```
 
 ![デプロイフロー](./docs/images/deploy-flow.svg)
@@ -164,15 +166,15 @@ flowchart TD
 
 ## 画面遷移図
 
-画面間の遷移をユースケース別に示します。実際のルートファイル内の `navigate()`、`redirect()`、`Link` の記述に基づいています。ただし、`<Link />`コンポーネントによるナビゲーションは画面構成図に作図されているので、ここでは単に「リンク」と簡略化して表示します。
+画面間の遷移をユースケース別に示します。実際のルートファイル内の `navigate()`、`redirect()`、`Link` の記述に基づいています。ただし、`<Link />`コンポーネントによるナビゲーションは画面構成図に作図されているので、ここでは省略します。
 
 ### 認証関連フロー（サインアップ、サインイン、パスワード再設定）
 
 ```mermaid
 flowchart TD
     TOP["/（ランディングページ）"]
-    TOP -->|「ダッシュボードへ」| DASH_GUARD{"ログイン済み?"}
-    TOP -->|「はじめての方」| SIGNUP["/sign-up（サインアップ）"]
+    TOP --> DASH_GUARD{"ログイン済み?"}
+    TOP --> SIGNUP["/sign-up（サインアップ）"]
     SIGNIN["/sign-in（サインイン）"]
     SET_2FA["/set-twofactor（2要素認証の設定）"]
     VERIFY["/verify-otp （OTP認証）"]
@@ -211,43 +213,6 @@ flowchart TD
     PROF_REDIRECT --> PROF_GUARD{"role判定"}
     PROF_GUARD -->|student| DASH
     PROF_GUARD -->|professor| PROF_PAGE["/prof/my-courses（教員用ページ）"]
-```
-
-### 学生ユーザーのフロー
-
-ヘッダーメニューから各画面へ遷移します。講義詳細→課題詳細（提出）の順にドリルダウンします。
-
-```mermaid
-flowchart TD
-    DASH["/dashboard ダッシュボード"]
-    NAV["ヘッダーナビゲーション"]
-    REG["/register-courses 履修登録"]
-    MYC["/my-courses 履修講義一覧"]
-    MYC_DETAIL["/my-courses/:courseId 講義詳細"]
-    ASGN_DETAIL["/my-courses/:courseId/assignments/:assignmentId<br/>課題詳細・提出"]
-    SCHED["/schedules スケジュール"]
-    NOTIF["/notifications 通知"]
-
-    DASH --> NAV
-    NAV --> REG
-    NAV --> MYC
-    NAV --> SCHED
-    NAV --> NOTIF
-    MYC <--> MYC_DETAIL
-    MYC --> REG
-    MYC_DETAIL <--> ASGN_DETAIL
-```
-
-### 教員ユーザーのフロー
-
-```mermaid
-flowchart TD
-    PROF_TOP["/prof/my-courses 担当講義一覧"]
-    PROF_DETAIL["/prof/my-courses/:courseId 講義詳細"]
-    PROF_ASGN_DETAIL["/prof/my-courses/:courseId/assignments/:assignmentId<br/>課題詳細・採点"]
-
-    PROF_TOP <--> PROF_DETAIL
-    PROF_DETAIL <--> PROF_ASGN_DETAIL
 ```
 
 ## 外部連携（WebAPI）仕様書
