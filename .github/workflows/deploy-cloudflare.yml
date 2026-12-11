@@ -1,5 +1,5 @@
 # GitHub ActionsでCloudflare Pagesにデプロイするワークフロー
-# 1. biome ciでリント
+# 1. biome ciでフォーマット・リンティング済みであることを確認（エラー時はワークフローが失敗）
 # 2. bun installで依存関係をインストール
 # 3. bun run buildでフロントエンドアプリケーション（React + TanStack Router）をビルド
 # 4. wrangler pages deployでCloudflare Pagesにデプロイ
@@ -31,7 +31,6 @@ permissions:
   contents: read
 
 jobs:
-  # デプロイ前のリント
   lint:
     runs-on: ubuntu-latest
     permissions:
@@ -46,10 +45,8 @@ jobs:
       # Biomeのセットアップ
       - name: Setup Biome
         uses: biomejs/setup-biome@v2
-        with:
-          version: latest
 
-      # Biomeでリントを実行
+      # Biome CIでフォーマット・リンティング済みであることを確認（エラー時はワークフローが失敗）
       - name: Run Biome check
         run: biome ci .
 
@@ -68,8 +65,6 @@ jobs:
       # Bunのセットアップ
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
 
       # 依存関係のインストール
       - name: Install dependencies

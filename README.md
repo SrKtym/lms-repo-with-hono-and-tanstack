@@ -4,7 +4,6 @@
 
 - このプロジェクトは、[Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack)をベースに構築されています。
 - LMS-repoは、大学現場において学生と教員それぞれの学習・教育環境を向上させることを目的とした学習管理システムです。このWebサービスの対象ユーザーは大学生および大学教授を想定しています。ユーザーの属性に基づき、提供されるサービスは異なります。現時点でLMS-repoが提供するサービスは以下に列挙するとおりです。
-
   | 属性 |                                   機能                                   |
   | ---- | :----------------------------------------------------------------------: |
   | 学生 | 履修登録、時間割の作成、スケジュールの作成・編集、課題の提出、通知の受信 |
@@ -44,26 +43,29 @@ apps/webがフロントエンドアプリケーション、apps/serverがバッ�
 ```
 lms-repo-with-hono-and-tanstack/
 ├──.github/
-|   └── workflows/   # GitHub Actionsのワークフロー
+│   └── workflows/   # GitHub Actionsのワークフロー
 ├── apps/
-|   ├── web/         # フロントエンドアプリケーション (React + TanStack Router)
-|   └── server/      # バックエンドアプリケーション (Hono)
+│   ├── web/         # フロントエンドアプリケーション (React + TanStack Router)
+│   └── server/      # バックエンドアプリケーション (Hono)
 ├── packages/
-|   |── api/         # APIルート（Hono）
-|   |── auth/        # 認証・認可ロジック（Better Auth）
-|   |── config/      # packages/の共通設定
-|   |── db/          # データベース（postgres）のスキーマとクエリ
-|   |── emails/      # メールテンプレートとResendのインスタンス生成
-|   |── env/         # 環境変数の設定
-|   |── shared/      # プロジェクト全体で使用するユーティリティ関数など
-|   └── ui/          # Hero UIベースのコンポーネント
-|
+│   ├── api/         # APIルート（Hono）
+│   ├── auth/        # 認証・認可ロジック（Better Auth）
+│   ├── config/      # packages/の共通設定
+│   ├── db/          # データベース（postgres）のスキーマとクエリ
+│   ├── emails/      # メールテンプレートとResendのインスタンス生成
+│   ├── env/         # 環境変数の設定
+│   ├── shared/      # プロジェクト全体で使用するユーティリティ関数など
+│   └── ui/          # Hero UIベースのコンポーネント
+│
 ├── docker/
-|   ├── docker-compose.dev.yml  # Docker Composeの開発環境設定ファイル
-|   └── docker-compose.test.yml  # Docker Composeのテスト環境設定ファイル
-|   ...
-|   ...
-|
+│   ├── docker-compose.dev.yml  # Docker Composeの開発環境設定ファイル
+│   └── docker-compose.test.yml  # Docker Composeのテスト環境設定ファイル
+│
+├── docs/
+│   └── images/    # 画像ファイル（システム構成図・デプロイフロー図）
+│
+│   （一部省略）
+│
 ├── biome.json       # Biomeの設定ファイル
 ├── bun.lock         # Bunの依存関係ロックファイル
 ├── package.json     # ルートのパッケージ設定
@@ -71,25 +73,109 @@ lms-repo-with-hono-and-tanstack/
 └── wrangler.jsonc   # Cloudflare Pagesの設定ファイル
 ```
 
-![デプロイフロー](./docs/images/deploy-flow.svg)
+![デプロイフロー図](./docs/images/deploy-flow.svg)
 
 ## 画面構成図
 
 このWebアプリケーションの画面構成図（サイトマップ）は以下のようになります。サイト全体を「ランディングページ → カテゴリページ」の階層で整理し、URLに親子関係があるなら、サブページを`$`で表現します。図中の`$course-id`・`$assignment-id`はそれぞれ動的に変化する講義IDと課題IDを示すパスパラメータです。この画面構成図は機能単位（認証関連・学生用・教員用）でまとめられたWebページ群とそれらをリンクするヘッダメニューやボタンのみを表示しています。ボタンをクリックすることで指定されたリンクへ遷移するというシンプルな画面遷移のみを示しており、これはTanstack Routerにおいては`<Link />`コンポーネントで実装される部分にあたります。一方、副作用を伴うナビゲーション、すなわち`navigate()`、`redirect()`によるナビゲーションは次の画面遷移図で示します。
 
-![画面構成図](./docs/images/site-map.svg)
+```mermaid
+flowchart TD
+    subgraph LP["ランディングページ"]
+        TOP["ランディング<br/>/"]
+    end
+
+    subgraph AUTH["認証関連ページ"]
+        SIGNIN["サインイン<br/>/sign-in"]
+        SIGNUP["サインアップ<br/>/sign-up"]
+        OTP["OTP/TOTP認証<br/>/verify-otp"]
+        RESET_REQ["パスワードの変更・再設定の申請<br/>/request-reset-password"]
+        RESET["パスワードの変更・再設定<br/>/reset-password"]
+        SET_2FA["2要素認証の設定<br/>/set-twofactor"]
+        PASSKEY["パスキーの追加<br/>/add-passkey"]
+    end
+
+    subgraph STUDENT["学生用ページ"]
+        NAV_S["ナビバー<br/>学生用レイアウト"]
+        DASH["ダッシュボード<br/>/dashboard"]
+        REG["履修登録<br/>/register-courses"]
+        MYC["履修一覧<br/>/my-courses"]
+        MYC_DETAIL["登録講義の詳細<br/>/my-courses/$course-id"]
+        ASGN["各講義の課題の詳細<br/>/my-courses/$course-id/assignments/$assignment-id"]
+        NOTIF["通知<br/>/notifications"]
+        SCHED["スケジュール<br/>/schedules"]
+        PROFILE_S["プロフィールと設定<br/>/profile"]
+    end
+
+    subgraph PROF["教員用ページ"]
+        NAV_P["ナビバー<br/>教員用レイアウト"]
+        PROF_TOP["講義管理<br/>/prof/my-courses"]
+        PROF_DETAIL["作成講義の詳細<br/>/prof/my-courses/$course-id"]
+        PROF_ASGN["各講義の課題の詳細<br/>/prof/my-courses/$course-id/assignments/$assignment-id"]
+        PROFILE_P["プロフィールと設定<br/>/profile"]
+    end
+
+    TOP -->|"「はじめての方」ボタン"| SIGNUP
+    TOP -->|"「ダッシュボードへ」ボタン"| DASH
+
+    SIGNIN -->|"「アカウントをお持ちでない方」ボタン"| SIGNUP
+    SIGNUP -->|"「アカウントをお持ちの方」ボタン"| SIGNIN
+    SIGNIN -->|"「パスワードをお忘れの方」ボタン"| RESET_REQ
+    RESET_REQ -->|"「サインインに戻る」ボタン"| SIGNIN
+    RESET_REQ --> RESET
+    RESET -->|"「サインインに戻る」ボタン"| SIGNIN
+    SIGNIN --> OTP
+    SIGNIN --> DASH
+    OTP --> DASH
+    SIGNUP --> SET_2FA
+    SET_2FA -->|"「今はしない」ボタン"| PASSKEY
+    PASSKEY -->|"「今はしない」ボタン"| DASH
+
+    NAV_S -->|"「ダッシュボード」ボタン"| DASH
+    NAV_S -->|"「履修登録」ボタン"| REG
+    NAV_S -->|"「履修一覧」ボタン"| MYC
+    NAV_S -->|"「通知」ボタン"| NOTIF
+    NAV_S -->|"「スケジュール」ボタン"| SCHED
+    NAV_S -->|"「プロフィールと設定」ボタン"| PROFILE_S
+    MYC -->|"「詳細を見る」ボタン"| MYC_DETAIL
+    MYC -->|"「履修登録へ」ボタン"| REG
+    MYC_DETAIL -->|"「戻る」ボタン"| MYC
+    MYC_DETAIL -->|"「課題名」カード"| ASGN
+    ASGN -->|"「戻る」ボタン"| MYC_DETAIL
+
+    NAV_P -->|"「講義管理」ボタン"| PROF_TOP
+    NAV_P -->|"「プロフィールと設定」ボタン"| PROFILE_P
+    PROF_TOP -->|"「詳細を見る」ボタン"| PROF_DETAIL
+    PROF_DETAIL -->|"「戻る」ボタン"| PROF_TOP
+    PROF_DETAIL -->|"「課題名」カード"| PROF_ASGN
+    PROF_ASGN -->|"「戻る」ボタン"| PROF_DETAIL
+
+    PROFILE_S -->|"「設定ページへ」ボタン"| SET_2FA
+    PROFILE_S -->|"「設定ページへ」ボタン"| PASSKEY
+    PROFILE_P -->|"「設定ページへ」ボタン"| SET_2FA
+    PROFILE_P -->|"「設定ページへ」ボタン"| PASSKEY
+
+    classDef landing fill:#DAE8FC,stroke:#6c8ebf,color:#000
+    classDef auth fill:#D5E8D4,stroke:#82b366,color:#000
+    classDef app fill:#E1D5E7,stroke:#9673a6,color:#000
+    classDef nav fill:#FFF2CC,stroke:#d6b656,color:#000
+    class TOP landing
+    class SIGNIN,SIGNUP,OTP,RESET_REQ,RESET,SET_2FA,PASSKEY auth
+    class DASH,REG,MYC,MYC_DETAIL,ASGN,NOTIF,SCHED,PROFILE_S,PROF_TOP,PROF_DETAIL,PROF_ASGN,PROFILE_P app
+    class NAV_S,NAV_P nav
+```
 
 ## 画面遷移図
 
-画面間の遷移をユースケース別に示します。実際のルートファイル内の `navigate()`、`redirect()`、`Link` の記述に基づいています。ただし、`<Link />`コンポーネントによるナビゲーションは画面構成図に作図されているので、ここでは単に「リンク」と簡略化して表示します。
+画面間の遷移をユースケース別に示します。実際のルートファイル内の `navigate()`、`redirect()`、`Link` の記述に基づいています。ただし、`<Link />`コンポーネントによるナビゲーションは画面構成図に作図されているので、ここでは省略します。
 
 ### 認証関連フロー（サインアップ、サインイン、パスワード再設定）
 
 ```mermaid
 flowchart TD
     TOP["/（ランディングページ）"]
-    TOP -->|「ダッシュボードへ」| DASH_GUARD{"ログイン済み?"}
-    TOP -->|「はじめての方」| SIGNUP["/sign-up（サインアップ）"]
+    TOP --> DASH_GUARD{"ログイン済み?"}
+    TOP --> SIGNUP["/sign-up（サインアップ）"]
     SIGNIN["/sign-in（サインイン）"]
     SET_2FA["/set-twofactor（2要素認証の設定）"]
     VERIFY["/verify-otp （OTP認証）"]
@@ -102,10 +188,10 @@ flowchart TD
     SIGNIN -->|ソーシャルログイン成功| DASH_GUARD
     SIGNIN -->|パスキー認証成功| DASH_GUARD
     VERIFY -->|OTP認証成功| DASH_GUARD
-    SIGNIN <-.->|リンク| SIGNUP
-    SIGNIN <-.->|リンク| RESET_REQ
+    SIGNIN <--> SIGNUP
+    SIGNIN <--> RESET_REQ
     RESET_REQ -->|本人確認メール送信| RESET
-    RESET -.->|リンク| SIGNIN
+    RESET <--> SIGNIN
     SIGNUP -->|本人確認メール送信| SET_2FA
     SET_2FA -->|2FA設定またはスキップ| ADD_PASSKEY
     ADD_PASSKEY -->|パスキー追加またはスキップ| DASH_GUARD
@@ -130,54 +216,13 @@ flowchart TD
     PROF_GUARD -->|professor| PROF_PAGE["/prof/my-courses（教員用ページ）"]
 ```
 
-### 学生ユーザーのフロー
-
-ヘッダーメニューから各画面へ遷移します。講義詳細→課題詳細（提出）の順にドリルダウンします。
-
-```mermaid
-flowchart TD
-    DASH["/dashboard ダッシュボード"]
-    NAV["ヘッダーナビゲーション"]
-    REG["/register-courses 履修登録"]
-    MYC["/my-courses 履修講義一覧"]
-    MYC_DETAIL["/my-courses/:courseId 講義詳細"]
-    ASGN_DETAIL["/my-courses/:courseId/assignments/:assignmentId<br/>課題詳細・提出"]
-    SCHED["/schedules スケジュール"]
-    NOTIF["/notifications 通知"]
-
-    DASH --> NAV
-    NAV --> REG
-    NAV --> MYC
-    NAV --> SCHED
-    NAV --> NOTIF
-    MYC -->|講義を選択| MYC_DETAIL
-    MYC -->|「履修登録へ」リンク| REG
-    MYC_DETAIL -->|「戻る」| MYC
-    MYC_DETAIL -->|課題を選択| ASGN_DETAIL
-    ASGN_DETAIL -->|「戻る」| MYC_DETAIL
-```
-
-### 教員ユーザーのフロー
-
-```mermaid
-flowchart TD
-    PROF_TOP["/prof/my-courses 担当講義一覧"]
-    PROF_DETAIL["/prof/my-courses/:courseId 講義詳細"]
-    PROF_ASGN_DETAIL["/prof/my-courses/:courseId/assignments/:assignmentId<br/>課題詳細・採点"]
-
-    PROF_TOP -->|講義を選択| PROF_DETAIL
-    PROF_DETAIL -->|「戻る」| PROF_TOP
-    PROF_DETAIL -->|課題を選択| PROF_ASGN_DETAIL
-    PROF_ASGN_DETAIL -->|「戻る」| PROF_DETAIL
-```
-
 ## 外部連携（WebAPI）仕様書
 
 フロントエンド（`apps/web`）とバックエンド（`apps/server`）間のAPI仕様です。Hono RPC（`packages/api`）で提供され、ベースパスは `/api` です。
 
 ### 共通仕様
 
-- **認証**：Better-AuthのセッションCookieを使用します。`/api/auth/*` はBetter-Authが処理し、その他の `/api/*` エンドポイントは認証ミドルウェアによりセッションが必須です（未認証時は `401 {"error": "not authenticated"}`）
+- **認証**：Better-AuthのセッションCookieを使用します。`/api/auth/`* はBetter-Authが処理し、その他の `/api/`* エンドポイントは認証ミドルウェアによりセッションが必須です（未認証時は `401 {"error": "not authenticated"}`）
 - **認可**：エンドポイントごとに `student` / `professor` / `admin` のロール制限、および講義・課題へのアクセス権チェック（`requireRole`、`requireCourseAccess`、`requireAssignmentAccess`）を行います。権限不足時は `403` または `404` を返します
 - **バリデーション**：リクエストボディ・クエリはZodスキーマで検証し、失敗時は複数のエラーがある場合、最初のエラーのメッセージを `400 {"error": "<最初のエラーメッセージ>"}` として返します
 - **公開エンドポイント**：`POST /api/notifications/reminder` のみ認証不要で、Google Cloud SchedulerからのOIDCトークンで保護されます
@@ -614,7 +659,8 @@ appendWindowsPath = false
 ```bash
 bun run dev
 ```
-本プロジェクトではPostgreSQLデータベースを使用するので、その構築も行います。Dockerコンテナ上でPostgreSQLを起動するため、事前にDockerをインストールしておく必要があります。インストール済みの場合は、必要な環境変数を記述した.env.db.devファイルをpackages/dbに作成し、以下のコマンドを実行してデータベースを起動します。
+
+本プロジェクトではPostgreSQLデータベースを使用するので、その構築も行います。Dockerコンテナ上でPostgreSQLを起動するため、事前にDockerをインストールしておく必要があります。インストール済みの場合は、必要な環境変数を記述した.env.db.devファイルをpackages/dbに作成し、以下のコマンドを実行してデータベースを起動します。なお、.env.db.devのテンプレートファイルは.env.db.dev.exampleです。このファイルに倣って環境変数を設定してください。
 
 ```bash
 bun run docker:up
@@ -658,10 +704,31 @@ bun run db:seed
 9. パフォーマンスが良い
 10. セキュリティが考慮されている
 
-はじめにインフラ層について見ていきます。この層での技術選定で最も重視したのは1の予算制約です。Google CloudにはCloud SQLと呼ばれるマネージドRDBがありますが、有料のためSupabaseで代用しました。無料で利用できるクラウドデータベースは他にもありますが、Supabaseではリージョンを東京（asia-northeast1）に指定でき、Cloud RunやCloud Storageのリージョンと一致させることができます。このため、データ転送時のレイテンシを抑えることができるというメリットを享受できます。フロントエンドアプリケーションのデプロイ先として選んだCloudflareはパフォーマンスとセキュリティの面で優れています。Contents Delivery Network（CDN）による高速なコンテンツ配信が可能で、グローバルユーザーへのアクセス速度を向上させることができます。また、SSL/TLS証明書の自動発行・更新が可能で、Web Application Firewall（WAF）によるセキュリティ保護、DDoS攻撃セキュリティ保護、DDoS攻撃対策も提供されます。なお、Cloudflareは権威DNSサーバーとしても利用しています。  
-アプリケーション層で使用するフレームワークにはReactやHonoを選びました。Reactはモダンなフロントエンド開発に適したライブラリであり、Honoは軽量で高速なWebフレームワークです。プロジェクト全体でTypeScriptを使用するなら、型安全性を高め、開発効率と保守性を両立させるうえでこの組み合わせが良いと考えました。このフルスタックアプリケーションはSingle Page Application（SPA）として設計されています。すなわち、サーバーサイド（Cloudflare）から単一のWebページを構成するHTML、CSS、JavaScriptを配信し、クライアントサイドにおいてユーザー操作に応じたデータの送受信やUIの更新を行います。SPAではHistoryAPIを使った画面遷移を実装するためにルーターが必要になります。このルーターにも選択肢が複数ありますが、型安全性の観点から優れているTanstack Routerを採用しました。SPAの画面描画はクライアント上で行われるため（CSR）、初期表示の遅さや検索エンジンにインデックスされにくいという問題があります。根本的な解決策にはならないですが、Tanstack Routerのプリフェッチ機能を活用することでユーザーがページ遷移する前に必要なデータを事前に取得し、表示を高速化することができます。クライアントからデータを取得したり、更新したりする際にはデータベースへアクセスする必要がありますが、この仲介をHonoで構築されたWeb APIが担います。Hono以外にも候補はありましたが、TypeScriptと相性がよく、軽量で高速、Web標準に準拠した設計であることからHonoを選択しました。サーバーサイドでJavaScriptを実行するためには、JavaScriptランタイムが必要です。このプロジェクトではBunを採用しました。運用実績やエコシステムの充実性を考慮するとNode.jsの方が優位ですが、新規の個人開発においてはBunの方が向いていると考えました。JavaScriptランタイムとしてだけではなく、パッケージマネージャーやビルドツールとしても利用できるため、開発効率を高めることができます。  
-その他、開発ツールについてもいくつか言及します。Dockerは開発用のデータベースや
+はじめにインフラ層について見ていきます。この層での技術選定で最も重視したのは1の予算制約です。Google CloudにはCloud SQLと呼ばれるマネージドRDBがありますが、有料のためSupabaseで代用しました。無料で利用できるクラウドデータベースは他にもありますが、Supabaseではリージョンを東京（asia-northeast1）に指定でき、Cloud RunやCloud Storageのリージョンと一致させることができます。このため、データ転送時のレイテンシを抑えることができるというメリットを享受できます。フロントエンドアプリケーションのデプロイ先として選んだCloudflareはパフォーマンスとセキュリティの面で優れています。CDN（Content Delivery Network）による高速なコンテンツ配信が可能で、グローバルユーザーへのアクセス速度を向上させることができます。また、SSL/TLS証明書の自動発行・更新が可能で、WAF（Web Application Firewall）によるセキュリティ保護、DDoS攻撃セキュリティ保護、DDoS攻撃対策も提供されます。なお、Cloudflareは権威DNSサーバーとしても利用しています。  
+アプリケーション層で使用するフレームワークにはReactやHonoを選びました。Reactはモダンなフロントエンド開発に適したライブラリであり、Honoは軽量で高速なWebフレームワークです。プロジェクト全体でTypeScriptを使用するなら、型安全性を高め、開発効率と保守性を両立させるうえでこの組み合わせが良いと考えました。このフルスタックアプリケーションはSPA（Single Page Application）として設計されています。すなわち、サーバー（Cloudflare）から単一のWebページを構成するHTML、CSS、JavaScriptを配信し、クライアントにおいてユーザー操作に応じたデータの送受信やUIの更新を行います。SPAではHistoryAPIを使った画面遷移を実装するためにルーターが必要になります。このルーターにも選択肢が複数ありますが、型安全性の観点から優れているTanstack Routerを採用しました。SPAの画面描画はクライアント上で行われるため（CSR）、初期表示の遅さや検索エンジンにインデックスされにくいという問題があります。根本的な解決策にはならないですが、Tanstack Routerのプリフェッチ機能を活用することでユーザーがページ遷移する前に必要なデータを事前に取得し、表示を高速化することができます。クライアントからデータを取得したり、更新したりする際にはデータベースへアクセスする必要がありますが、この仲介をHonoで構築されたWeb APIが担います。Hono以外にも候補はありましたが、TypeScriptと相性がよく、軽量で高速、Web標準に準拠した設計であることからHonoを選択しました。サーバーサイドでJavaScriptを実行するためには、JavaScriptランタイムが必要です。このプロジェクトではBunを採用しました。運用実績やエコシステムの充実性を考慮するとNode.jsの方が優位ですが、新規の個人開発においてはBunの方が向いていると考えました。JavaScriptランタイムとしてだけではなく、パッケージマネージャーやビルドツールとしても利用できるため、開発効率を高めることができます。  
+その他、開発ツールについてもいくつか言及します。Dockerは開発用のデータベースやGoogle Cloud Storageのエミュレーター環境を構築するために使用しています。個人で開発するうえでは必須ではないかもしれませんが、多くの開発者に支持され、実務では使用する場面が多いと感じたのでこのプロジェクトでも導入してみました。DrizzleはTypeScript向けのORM（Object-Relational Mapping）です。データベースのCRUD操作を生のSQLではなく、型安全なTypeScriptのコードで記述できるため、開発効率と保守性を両立させることができます。Turborepoはモノレポ向けのツールです。複数のパッケージがプロジェクト内にある際に、それらの依存関係を解析して効率的にビルドやテストを実行できます。
 
 ## 工夫した点・苦労した点
 
-## 反省点と今後の展望
+工夫とまでは言えないかもしれませんが、ソフトウェア開発におけるアンチパターンをできるだけ避けて実装してきました。例えば、このプロジェクトでは次に挙げるようなアンチパターンが潜在します。
+- Reactコンポーネントの肥大化
+- ReactのProps drilling
+- データベースからリソースを取得する際のN+1問題
+- ポリモーフィック関連のデータベース設計  
+  など
+
+他にもたくさん挙げられますが、これらの問題を１つひとつ解消していき品質の高いアプリケーションを目指しました。何か特別な機能を施したりはせず、シンプルさを重視しました。あえて工夫したところを挙げるならUIにアニメーションを加えたり、サーバーからの応答を待たずにUIを即座に書き換える（楽観的更新）ことでUXの向上を目指しました。  
+苦労したことはいくつかありますが、全体を通して大変だったのは個々の技術を統合していくことでした。公式ドキュメントに記載されているならその手順に従って進めていけば簡単にできますが、比較的新しいフレームワーク、ライブラリにはほかの技術とどのように組み合わせるのか書かれていないことがあります。こうなるとエンジニア向けのコミュニティサイトやブログ、AIを使って調べ上げて解決することになります。作成したアプリケーションを本番環境で運用する際には対応する言語やフレームワーク、サービス上の制約について理解しておく必要があります。アプリケーションに実装した機能が期待通りに動作しない可能性があるためです。LMS-repoのバックエンド部分を支えるBunは、Cloud Runが提供するbuildpacksのサポート対象ではありません。そのため、自前のDockerfileでDockerイメージをビルドする必要があります。また、LMS-repoでは使用していない技術ですが、Server-Sent EventsやWebSocketのようなサーバープッシュ技術を使う場合、各プラットフォームでの対応状況やサービスの仕様上課される制約について知っておく必要があります。特にサーバーレス環境で運用する場合、長時間の接続維持を要する処理は不向きであるため、アプリケーションの要件を満たす仕様なのか注意深く確認すべきです。私はアプリケーションの開発に専念してインフラ面をどのように構築するかを後回しにしていたので、デプロイ前に本番環境に合わせて何度かコードを書き直す手間が発生しました。実のところ、プロジェクトの初期段階で念入りに要件定義を行っておけば、そこまで苦労することでもないと思います。
+
+## 反省点
+
+反省すべきことは複数ありますが、開発期間が長くなってしまったことはとりわけ大きな反省点です。開発期間が長くなってしまった第一の理由は、どのような技術構成で作るかを十分に考えずに流行っているフレームワークなどを使って開発を進めたことやそれらの技術の学習に時間を要したことです。私はHTML・CSS・JavaScriptの学習から始めてその流れでReact・Next.jsの学習を進めていたので、開発初期の頃はNext.jsベースのフルスタックアプリケーションを作る予定でした。Next.jsはフロントエンドとバックエンドの両面でさまざまな機能があり、これ1つで初心者でも比較的簡単にWebアプリケーションを作れます。作ったアプリケーションをVercel（開発元が提供するPaaS）にデプロイすれば、Next.jsのSSRやSSGを活用でき、パフォーマンスの面で十分優れたWebサービスを提供できます。GitHubと連携すればCI/CDの構築も不要です。設計から開発、運用まで手軽に出来て良いのですが、Web開発の学習素材としては良くないと感じました。固有の技術が多く汎用性がないためです。基本的にNext.jsはサーバーコンポーネント（Server Components）でデータフェッチを行い、サーバーアクション（Server Actions）を使ってデータの作成・更新・削除を行うので、わざわざAPIを設計する必要がありません。また、これらサーバーサイドの機能を支えるFlight Protocolと呼ばれるシリアライズフォーマットは標準化されていない独自仕様です。サーバーとクライアントのバンドル境界を定義するディレクティブ（use serverやuse client）も独自仕様です。そのため、Next.jsを使って実装した機能が他のフレームワークでは再現できないこともあります。今回自分が作成したアプリケーションはあくまでポートフォリオにすぎないですが、ビジネス用途で長期的に運用することを考えた場合ベンダーロックインのリスクは回避するべきです。  
+開発期間が長くなった理由をもう一つ挙げるとすれば、フロントエンドから開発したことです。データベースやAPIの設計を固めて実装フェーズまで進むと、後から大きく仕様変更することはほとんどないと思います。一方、フロントエンドはユーザーと接触する領域であり、利便性向上のために頻繫に仕様変更が生じる可能性があります。開発効率を考えた場合、バックエンド（インフラも含めて）からフロントエンドの順番に手を付けた方が良いでしょう。  
+試行錯誤の末、上記に示した技術構成に至りました。学習と開発の期間を合わせると約2年経過してしまいました。実際の開発現場においては納期があるので、もっと速やかに進められるようにしていきたいです。
+
+## 今後の課題・展望
+
+以下では、今後挑戦してみたいことや自身のプロダクトを改良するならどのような機能を実装したいかについて言及します。  
+今回のWeb開発においてあまり考慮しなかった要素があります。それは非機能要件に該当するアクセシビリティやSEOについてです。サービスを収益化して多くのユーザーを集めるなら、パフォーマンスやセキュリティだけでなくこういった要素にも注目し実装していく必要があります。今後はアクセシビリティやSEOについても学んでいきたいです。  
+また、インフラ技術の勉強も少しやりましたが、PaaSを利用しているので実質クラウド事業者（Google、Cloudflare）がインフラ面の運用・保守を担当しています。個人開発のWebサービスを運用する場合、大抵IaaSよりもPaaSの方が費用対効果が大きいのでCloud RunやCloudflare Pagesを利用しています。今回は仮想マシンの管理やハードウェアリソース、サーバーのスケーリング、ネットワークの管理などには触れられなかったので、これらのインフラ領域にもいつか挑戦してみたいです。  
+このLMS-repoに新規機能を加えるならAI技術を活用した機能を導入してみたいです。私は大学時代に統計学に興味を持ち、統計理論の学習とPythonを使った実践的なデータ分析を行った経験があります。その延長で機械学習に触れることがあり、当初からAI分野への注目度が高かったという背景もあって、自分もAIが関心の対象にありました。同じ頃、Pythonも人気を博していました。プログラミング初学者に優しい言語と言われていたので、これを使ってAI技術を活用したアプリケーションを開発してみたいという理想があったのですが、結局断念しました。理由としては、Pythonを使ったAI関連の仕事が少ないうえに専門性が高く要求スキルが高かったからです。私が見た限りでは、AI分野の開発エンジニアの求人には大抵理工系の修士以上が求められます。実際、初学者が機械学習やディープラーニングの理論をきちんと理解してその応用でAI開発しようとするのは一筋縄ではいかないでしょうし、いつか挫折すると思います。ただ、最近は飛躍的にAI技術が発達し、AWSやGoogle Cloudなどのクラウドサービスが提供する生成AI開発プラットフォーム上で既存のモデルをベースにカスタマイズして利用できるようになっています。初学者でも手軽にAI技術を扱えるようになってきたと思います。LMS-repoではPDFやWord、Excelなどのドキュメントを扱うのでRAG（Retrieval-Augmented Generation: 検索拡張生成）技術を活用した機能を実装できるとサービスの品質向上に繋がると期待できます。例えば、チャットボットを用意することで「△△の講義で配布された資料の内容を要約して」という質問に対して、該当する講義資料を参照して回答できます。近年のLLM（Large Language Models: 大規模言語モデル）のようなAI技術について詳しくは知らないですが、この分野にも挑戦していきたいと思います。
