@@ -1,5 +1,5 @@
 # GitHub ActionsでCloud Runにバックエンドをデプロイするワークフロー
-# 1. biome ciでリント
+# 1. biome ciでフォーマット・リンティング済みであることを確認（エラー時はワークフローが失敗）
 # 2. docker buildでバックエンドアプリケーション（Hono API Server）のビルド
 # 3. artifact registryにバックエンドイメージをプッシュ(roles/artifactregistry.writerが必要）
 # 4. gcloud run deployでバックエンドサービスをデプロイ(roles/run.adminまたはroles/run.developer（推奨）が必要）
@@ -44,7 +44,6 @@ permissions:
   contents: read
 
 jobs:
-  # デプロイ前のリント
   lint:
     runs-on: ubuntu-latest
     permissions:
@@ -59,10 +58,8 @@ jobs:
       # Biomeのセットアップ
       - name: Setup Biome
         uses: biomejs/setup-biome@v2
-        with:
-          version: latest
 
-      # Biomeでリントを実行
+      # Biome CIでフォーマット・リンティング済みであることを確認（エラー時はワークフローが失敗）
       - name: Run Biome check
         run: biome ci .
 
