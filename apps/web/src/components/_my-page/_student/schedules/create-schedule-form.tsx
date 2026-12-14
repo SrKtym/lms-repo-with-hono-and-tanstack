@@ -2,8 +2,8 @@ import type { Schedules } from "@lms-repo/db/types";
 import type { FetchSchedulesReturnType } from "@lms-repo/db/utils/query/schedules";
 import { CancelButton, DefaultButton } from "@lms-repo/ui/components/button";
 import { ColorSwatchPicker } from "@lms-repo/ui/components/color-swatch-picker";
+import { DefaultDrawer } from "@lms-repo/ui/components/drawer";
 import { InputForForm } from "@lms-repo/ui/components/input";
-import { ControlledModal } from "@lms-repo/ui/components/modals/controlled-modal";
 import {
 	fromDateToLocal,
 	getLocalTimeZone,
@@ -79,7 +79,7 @@ export function CreateScheduleForm({
 	});
 
 	return (
-		<ControlledModal
+		<DefaultDrawer
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			heading={isEditMode ? "スケジュールの編集" : "スケジュールの追加"}
@@ -212,6 +212,6 @@ export function CreateScheduleForm({
 					</form.Subscribe>
 				</div>
 			</form>
-		</ControlledModal>
+		</DefaultDrawer>
 	);
 }

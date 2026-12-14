@@ -25,7 +25,7 @@ export function CursorAnimation({
 				ease: "easeOut",
 				scale: { duration: 0.1, ease: "easeInOut" },
 			}}
-			className="absolute top-0 left-0 z-30 flex h-9 w-9 items-center justify-center"
+			className="absolute top-0 left-0 z-60 flex h-9 w-9 items-center justify-center"
 		>
 			<Cursor />
 		</m.div>
