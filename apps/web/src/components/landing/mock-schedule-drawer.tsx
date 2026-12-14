@@ -1,8 +1,10 @@
+import { CancelButton, DefaultButton } from "@lms-repo/ui/components/button";
+import { ColorSwatchPicker } from "@lms-repo/ui/components/color-swatch-picker";
 import { InputForForm } from "@lms-repo/ui/components/input";
 import { getLocalTimeZone, now } from "@lms-repo/ui/lib/internationalized-date";
 import * as m from "motion/react-m";
 
-interface MockScheduleModalProps {
+interface MockScheduleDrawerProps {
 	onClose: () => void;
 	scheduleTitle: string;
 	handleTitleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -10,13 +12,13 @@ interface MockScheduleModalProps {
 	isReadOnly?: boolean;
 }
 
-export function MockScheduleModal({
+export function MockScheduleDrawer({
 	onClose,
 	scheduleTitle,
 	handleTitleChange,
 	inputRef,
 	isReadOnly = false,
-}: MockScheduleModalProps) {
+}: MockScheduleDrawerProps) {
 	const dateTime = now(getLocalTimeZone());
 
 	return (
@@ -25,15 +27,14 @@ export function MockScheduleModal({
 			animate={{ opacity: 1 }}
 			exit={{ opacity: 0 }}
 			transition={{ duration: 0.2 }}
-			className="absolute inset-0 z-20 flex items-center justify-center"
+			className="absolute inset-0 z-50"
 			onClick={onClose}
 		>
 			<m.div
-				initial={{ scale: 0.95, opacity: 0 }}
-				animate={{ scale: 1, opacity: 1 }}
-				exit={{ scale: 0.95, opacity: 0 }}
-				transition={{ duration: 0.2 }}
-				className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+				initial={{ x: "100%" }}
+				animate={{ x: 0 }}
+				transition={{ duration: 0.25, ease: "easeOut" }}
+				className="absolute inset-y-0 right-0 w-80 max-w-[85%] border border-r-0 border-gray-200 bg-white/90 p-6 shadow-lg backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/90"
 				onClick={(e) => e.stopPropagation()}
 			>
 				<h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">
@@ -89,6 +90,15 @@ export function MockScheduleModal({
 							}}
 							isRequired={true}
 						/>
+					</div>
+
+					<div className="space-y-2">
+						<ColorSwatchPicker value="#059669" onChange={() => {}} />
+					</div>
+
+					<div className="flex justify-end gap-2">
+						<CancelButton onPress={onClose}>キャンセル</CancelButton>
+						<DefaultButton onPress={onClose}>作成</DefaultButton>
 					</div>
 				</div>
 			</m.div>

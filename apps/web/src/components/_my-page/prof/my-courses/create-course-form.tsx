@@ -2,8 +2,8 @@ import { formSchema } from "@lms-repo/api/schema/courses";
 import { requirements } from "@lms-repo/db/schema/service";
 import { DAYS_EXCEPT_WEEKEND } from "@lms-repo/shared/utils";
 import { CancelButton, DefaultButton } from "@lms-repo/ui/components/button";
+import { DefaultDrawer } from "@lms-repo/ui/components/drawer";
 import { InputForForm } from "@lms-repo/ui/components/input";
-import { ControlledModal } from "@lms-repo/ui/components/modals/controlled-modal";
 import { useForm } from "@tanstack/react-form";
 import { useCreateCourse } from "@/hooks/courses";
 
@@ -51,7 +51,7 @@ export function CreateCourseForm({
 	});
 
 	return (
-		<ControlledModal
+		<DefaultDrawer
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			heading="講義の作成"
@@ -299,6 +299,6 @@ export function CreateCourseForm({
 					</form.Subscribe>
 				</div>
 			</form>
-		</ControlledModal>
+		</DefaultDrawer>
 	);
 }

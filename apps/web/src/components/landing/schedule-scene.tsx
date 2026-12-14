@@ -7,7 +7,7 @@ import { useMoveCursorToElement } from "@lms-repo/ui/hooks/use-move-cursor";
 import { viewLabels } from "@lms-repo/ui/utils/datetime";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CursorAnimation } from "./cursor-animation";
-import { MockScheduleModal } from "./mock-schedule-modal";
+import { MockScheduleDrawer } from "./mock-schedule-drawer";
 
 export function ScheduleScene() {
 	// カレンダーを生成
@@ -32,12 +32,16 @@ export function ScheduleScene() {
 	];
 
 	const getEventsForDay = (dayIndex: number) => {
-		if (dayIndex === 9) return [mockEvents[0]];
-		if (dayIndex === 15) return [mockEvents[1]];
+		if (dayIndex === 9) {
+			return [mockEvents[0]];
+		}
+		if (dayIndex === 15) {
+			return [mockEvents[1]];
+		}
 		return [];
 	};
 
-	const [isModalOpen, setIsModalOpen] = useState(false);
+	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const [scheduleTitle, setScheduleTitle] = useState("");
 	const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
 	const [isCursorVisible, setIsCursorVisible] = useState(false);
@@ -55,7 +59,7 @@ export function ScheduleScene() {
 
 	// スケジュール追加ボタンクリックハンドラ
 	const handleAddScheduleClick = () => {
-		setIsModalOpen(true);
+		setIsDrawerOpen(true);
 	};
 
 	// 入力フィールドクリックハンドラ
@@ -63,9 +67,9 @@ export function ScheduleScene() {
 		inputRef.current?.focus({ preventScroll: true });
 	}, []);
 
-	// モーダルクローズハンドラ
-	const handleModalClose = () => {
-		setIsModalOpen(false);
+	// ドロワークローズハンドラ
+	const handleDrawerClose = () => {
+		setIsDrawerOpen(false);
 		setScheduleTitle("");
 	};
 
@@ -94,7 +98,7 @@ export function ScheduleScene() {
 			setIsClicking(false);
 		}, 1200);
 
-		// 4. モーダルオープンを待機
+		// 4. ドロワーオープンを待機
 		const moveToInputTimer = setTimeout(() => {
 			// 入力フィールドへのカーソル移動
 			moveCursorToElement(inputRef.current);
@@ -273,18 +277,18 @@ export function ScheduleScene() {
 				{isCursorVisible && (
 					<CursorAnimation isClicking={isClicking} position={cursorPosition} />
 				)}
-
-				{/* スケジュール作成モーダル */}
-				{isModalOpen && (
-					<MockScheduleModal
-						onClose={handleModalClose}
-						scheduleTitle={scheduleTitle}
-						handleTitleChange={handleTitleChange}
-						inputRef={inputRef}
-						isReadOnly={isReadOnly}
-					/>
-				)}
 			</div>
+
+			{/* スケジュール作成ドロワー（ヘッダーごと覆うため sceneContainerRef の外に配置） */}
+			{isDrawerOpen && (
+				<MockScheduleDrawer
+					onClose={handleDrawerClose}
+					scheduleTitle={scheduleTitle}
+					handleTitleChange={handleTitleChange}
+					inputRef={inputRef}
+					isReadOnly={isReadOnly}
+				/>
+			)}
 		</div>
 	);
 }

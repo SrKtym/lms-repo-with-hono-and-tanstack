@@ -1,8 +1,8 @@
 import { formSchema } from "@lms-repo/api/schema/assignments";
 import { assignmentFormat } from "@lms-repo/db/schema/service";
 import { CancelButton, DefaultButton } from "@lms-repo/ui/components/button";
+import { DefaultDrawer } from "@lms-repo/ui/components/drawer";
 import { InputForForm } from "@lms-repo/ui/components/input";
-import { ControlledModal } from "@lms-repo/ui/components/modals/controlled-modal";
 import { toast } from "@lms-repo/ui/components/toast";
 import {
 	getLocalTimeZone,
@@ -64,7 +64,7 @@ export function CreateAssignmentForm({
 	});
 
 	return (
-		<ControlledModal
+		<DefaultDrawer
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			heading="課題の作成"
@@ -259,6 +259,6 @@ export function CreateAssignmentForm({
 					</form.Subscribe>
 				</div>
 			</form>
-		</ControlledModal>
+		</DefaultDrawer>
 	);
 }
