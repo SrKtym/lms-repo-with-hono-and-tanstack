@@ -2,15 +2,17 @@ import { DATETIME_FORMAT_CONFIG } from "@lms-repo/shared/utils";
 import { ArrowLeft } from "@lms-repo/ui/assets/icons/arrow-left";
 import { ArrowRight } from "@lms-repo/ui/assets/icons/arrow-right";
 import { MoreVertical } from "@lms-repo/ui/assets/icons/more-vertical";
-import { MenuActionButton } from "@lms-repo/ui/components/button";
-import { LongPressPopover } from "@lms-repo/ui/components/popover";
-import { DefaultTooltip } from "@lms-repo/ui/components/tooltip";
+import { CustomPopover } from "@lms-repo/ui/components/popover";
 import type { Event } from "@lms-repo/ui/hooks/use-course-events";
 import { useIsHoverCapable } from "@lms-repo/ui/hooks/use-is-hover-capable";
-import { useLongPress } from "@lms-repo/ui/hooks/use-long-press";
+import {
+	type LaneLayout,
+	layoutEventClusters,
+} from "@lms-repo/ui/utils/calendar-layout";
 import * as m from "motion/react-m";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { CurrentTimeIndicator } from "./current-time-indicator";
+import { OverflowBadge } from "./overflow-badge";
 
 interface DayViewProps {
 	currentDate: Date;
@@ -23,29 +25,29 @@ interface DayViewProps {
 interface DayEventItemProps {
 	event: Event;
 	events: Event[];
-	deleteSchedule: (scheduleId: string) => void;
-	editSchedule: (scheduleId: string) => void;
-	onLongPress: (event: Event, position: { x: number; y: number }) => void;
+	layout?: LaneLayout;
+	onSelect: (event: Event, position: { x: number; y: number }) => void;
 }
 
-function DayEventItem({
-	event,
-	events,
-	deleteSchedule,
-	editSchedule,
-	onLongPress,
-}: DayEventItemProps) {
+const MAX_VISIBLE_LANES = 3;
+const PX_PER_HOUR = 80;
+
+// 日付ビューのイベントアイテム
+function DayEventItem({ event, events, layout, onSelect }: DayEventItemProps) {
 	const startHour = event.startTime.getHours();
 	const startMinute = event.startTime.getMinutes();
 	const endHour = event.endTime.getHours();
 	const endMinute = event.endTime.getMinutes();
 
-	const top = (startHour + startMinute / 60) * 80; // 80px per hour
+	const top = (startHour + startMinute / 60) * PX_PER_HOUR;
 	const height =
-		(endHour + endMinute / 60 - (startHour + startMinute / 60)) * 80;
+		(endHour + endMinute / 60 - (startHour + startMinute / 60)) * PX_PER_HOUR;
+
+	const laneCount = layout?.laneCount ?? 1;
+	const lane = layout?.lane ?? 0;
+	const laneWidth = 100 / laneCount;
 
 	const isHoverCapable = useIsHoverCapable();
-	const { handlers } = useLongPress((position) => onLongPress(event, position));
 
 	return (
 		<m.div
@@ -58,11 +60,13 @@ function DayEventItem({
 				type: "spring",
 				stiffness: 100,
 			}}
-			className="group absolute right-2 left-2 rounded-lg p-3 text-white shadow-lg"
+			className="group absolute overflow-hidden rounded-lg p-3 text-white shadow-lg"
 			style={{
 				top: `${top}px`,
 				height: `${height}px`,
 				minHeight: "40px",
+				left: `calc(${lane * laneWidth}% + 4px)`,
+				width: `calc(${laneWidth}% - 8px)`,
 				backgroundColor: event.theme,
 			}}
 			whileHover={{
@@ -71,43 +75,33 @@ function DayEventItem({
 				boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
 			}}
 			whileTap={!isHoverCapable ? { scale: 0.95 } : undefined}
-			{...handlers}
+			onClick={
+				!isHoverCapable
+					? (e) => onSelect(event, { x: e.clientX, y: e.clientY })
+					: undefined
+			}
 		>
-			<div className="mb-1 text-sm font-bold">
+			<div className="mb-1 truncate text-sm font-bold">
 				{event.title}
 				{event.type === "schedule" && (
-					<div className="absolute top-1 right-[-5px] opacity-0 transition-opacity group-hover:opacity-100">
-						<DefaultTooltip
-							triggerElement={
-								<MoreVertical
-									width={32}
-									height={32}
-									className="rounded-full p-1 text-white"
-								/>
-							}
-							content={
-								<div className="flex flex-col gap-1">
-									<MenuActionButton
-										type="edit"
-										onClick={(e) => {
-											e?.stopPropagation();
-											editSchedule(event.id);
-										}}
-									/>
-									<MenuActionButton
-										type="delete"
-										onClick={(e) => {
-											e?.stopPropagation();
-											deleteSchedule(event.id);
-										}}
-									/>
-								</div>
-							}
-						/>
+					<div className="absolute top-0 right-[-5px] opacity-0 transition-opacity group-hover:opacity-100">
+						<m.button
+							type="button"
+							aria-label="メニューボタン"
+							onClick={(e) => {
+								e.stopPropagation();
+								onSelect(event, { x: e.clientX, y: e.clientY });
+							}}
+							whileHover={{ scale: 1.1 }}
+							whileTap={{ scale: 0.9 }}
+							className="cursor-pointer rounded-full p-1 text-white"
+						>
+							<MoreVertical width={32} height={32} />
+						</m.button>
 					</div>
 				)}
 			</div>
-			<div className="text-xs opacity-90">
+			<div className="truncate text-xs opacity-90">
 				{event.startTime.toLocaleTimeString(
 					DATETIME_FORMAT_CONFIG.DIGIT_TIME.defaultLocale,
 					DATETIME_FORMAT_CONFIG.DIGIT_TIME.options,
@@ -119,7 +113,7 @@ function DayEventItem({
 				)}
 			</div>
 			{event.description && (
-				<div className="mt-1 line-clamp-2 text-xs opacity-90">
+				<div className="mt-1 line-clamp-2 text-xs break-words opacity-90">
 					{event.description}
 				</div>
 			)}
@@ -127,6 +121,7 @@ function DayEventItem({
 	);
 }
 
+// 日表示ビュー
 export function DayView({
 	currentDate,
 	changeDay,
@@ -135,6 +130,7 @@ export function DayView({
 	editSchedule,
 }: DayViewProps) {
 	const events = getEventsForDay(currentDate);
+	const clusters = layoutEventClusters(events);
 	const hours = Array.from({ length: 24 }, (_, i) => i);
 	const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
 	const [menuPosition, setMenuPosition] = useState<{
@@ -142,10 +138,7 @@ export function DayView({
 		y: number;
 	} | null>(null);
 
-	const handleLongPress = (
-		event: Event,
-		position: { x: number; y: number },
-	) => {
+	const handleSelect = (event: Event, position: { x: number; y: number }) => {
 		if (event.type === "schedule") {
 			setSelectedEvent(event);
 			setMenuPosition(position);
@@ -225,21 +218,48 @@ export function DayView({
 						<CurrentTimeIndicator pixelsPerHour={80} />
 					)}
 
-					{events.map((event) => (
-						<DayEventItem
-							key={event.id}
-							event={event}
-							events={events}
-							deleteSchedule={deleteSchedule}
-							editSchedule={editSchedule}
-							onLongPress={handleLongPress}
-						/>
-					))}
+					{clusters.map((cluster, clusterIndex) => {
+						const visible = cluster.assignments.filter(
+							({ lane }) => lane < MAX_VISIBLE_LANES,
+						);
+						const overflow = cluster.assignments.filter(
+							({ lane }) => lane >= MAX_VISIBLE_LANES,
+						);
+						// オーバーフロー時はバッジ用に1列分多く取る
+						const laneCount =
+							overflow.length > 0
+								? MAX_VISIBLE_LANES + 1
+								: Math.min(cluster.laneCount, MAX_VISIBLE_LANES);
+						return (
+							<Fragment key={cluster.assignments[0]?.event.id ?? clusterIndex}>
+								{visible.map(({ event, lane }) => (
+									<DayEventItem
+										key={event.id}
+										event={event}
+										events={events}
+										layout={{ lane, laneCount }}
+										onSelect={handleSelect}
+									/>
+								))}
+								{overflow.length > 0 && (
+									<OverflowBadge
+										overflow={overflow}
+										pixelsPerHour={PX_PER_HOUR}
+										lane={MAX_VISIBLE_LANES}
+										laneCount={laneCount}
+										size="md"
+										deleteSchedule={deleteSchedule}
+										editSchedule={editSchedule}
+									/>
+								)}
+							</Fragment>
+						);
+					})}
 				</div>
 
-				{/* 長押しポップオーバー */}
+				{/* ポップオーバー */}
 				{selectedEvent && menuPosition && (
-					<LongPressPopover
+					<CustomPopover
 						position={menuPosition}
 						onEdit={() => {
 							if (selectedEvent.type === "schedule") {
