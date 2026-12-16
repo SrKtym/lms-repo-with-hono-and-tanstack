@@ -67,12 +67,12 @@ export function parseDates<
 	K extends Extract<keyof T, string>,
 >(data: T, dateFields: readonly K[]): WithParsedDates<T, K> {
 	const result = { ...(data as Record<string, unknown>) };
-	for (const field of dateFields) {
+	dateFields.forEach((field) => {
 		const value = data[field];
 		if (typeof value === "string" && value !== "") {
 			result[field] = new Date(value);
 		}
-	}
+	});
 	return result as WithParsedDates<T, K>;
 }
 
