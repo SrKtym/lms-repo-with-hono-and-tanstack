@@ -5,15 +5,13 @@ import type {
 import { DAYS } from "@lms-repo/shared/utils";
 import { MoreVertical } from "@lms-repo/ui/assets/icons/more-vertical";
 import { Plus } from "@lms-repo/ui/assets/icons/plus";
-import { LongPressPopover } from "@lms-repo/ui/components/popover";
+import { CustomPopover } from "@lms-repo/ui/components/popover";
 import { useIsHoverCapable } from "@lms-repo/ui/hooks/use-is-hover-capable";
-import { useLongPress } from "@lms-repo/ui/hooks/use-long-press";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useState } from "react";
-import { MenuActionButton, OutlineButton } from "../button";
+import { OutlineButton } from "../button";
 import { CourseSelectionModal } from "../modals/course-selection-modal";
-import { DefaultTooltip } from "../tooltip";
 import { BaseCard } from "./base-card";
 
 interface TimeTableCardProps {
@@ -34,9 +32,7 @@ interface CourseCellProps {
 	day: number;
 	period: number;
 	onCellClick: (day: number, period: number) => void;
-	onDeleteCourse: (courseId: string) => void;
-	setCurrentCell: (cell: { day: number; period: number }) => void;
-	setLongPressMenu: (
+	setPopoverMenu: (
 		menu: {
 			position: { x: number; y: number };
 			day: number;
@@ -65,18 +61,10 @@ function CourseCell({
 	day,
 	period,
 	onCellClick,
-	onDeleteCourse,
-	setCurrentCell,
-	setLongPressMenu,
+	setPopoverMenu,
 	isHoverCapable,
 	isEditable = true,
 }: CourseCellProps) {
-	const { handlers } = useLongPress((position) => {
-		if (isEditable) {
-			setLongPressMenu({ position, day, period });
-		}
-	});
-
 	return (
 		<m.div
 			initial={{ opacity: 0, scale: 0.8 }}
@@ -91,7 +79,15 @@ function CourseCell({
 					onCellClick(day, period);
 				}
 			}}
-			{...(isEditable ? handlers : {})}
+			onClick={(e) => {
+				if (isEditable && !isHoverCapable) {
+					setPopoverMenu({
+						position: { x: e.clientX, y: e.clientY },
+						day,
+						period,
+					});
+				}
+			}}
 		>
 			<p className="truncate text-xs font-semibold">{course.name}</p>
 			<p className="mt-1 truncate text-gray-600 dark:text-gray-300">
@@ -102,37 +98,24 @@ function CourseCell({
 			</p>
 			{/* メニューボタン */}
 			{isEditable && (
-				<div className="absolute top-1 right-1 opacity-0 transition-opacity group-hover:opacity-100">
-					<div className="flex flex-col gap-1">
-						<DefaultTooltip
-							triggerElement={
-								<MoreVertical
-									width={28}
-									height={28}
-									className="text-foreground rounded-full p-1"
-								/>
-							}
-							content={
-								<div className="flex flex-col gap-1">
-									<MenuActionButton
-										type="edit"
-										onClick={(e) => {
-											e?.stopPropagation();
-											onCellClick?.(day, period);
-											setCurrentCell({ day, period });
-										}}
-									/>
-									<MenuActionButton
-										type="delete"
-										onClick={(e) => {
-											e?.stopPropagation();
-											onDeleteCourse(course.id);
-										}}
-									/>
-								</div>
-							}
-						/>
-					</div>
+				<div className="absolute top-0 right-[-5px] opacity-0 transition-opacity group-hover:opacity-100">
+					<m.button
+						type="button"
+						aria-label="メニュー"
+						onClick={(e) => {
+							e.stopPropagation();
+							setPopoverMenu({
+								position: { x: e.clientX, y: e.clientY },
+								day,
+								period,
+							});
+						}}
+						whileHover={{ scale: 1.1 }}
+						whileTap={{ scale: 0.9 }}
+						className="cursor-pointer rounded-full p-1"
+					>
+						<MoreVertical width={26} height={26} />
+					</m.button>
 				</div>
 			)}
 		</m.div>
@@ -174,8 +157,8 @@ export function TimeTableCard({
 		period: number;
 	} | null>(null);
 
-	// 長押しメニューの状態
-	const [longPressMenu, setLongPressMenu] = useState<{
+	// ポップオーバーメニューの状態
+	const [popoverMenu, setPopoverMenu] = useState<{
 		position: { x: number; y: number };
 		day: number;
 		period: number;
@@ -227,9 +210,7 @@ export function TimeTableCard({
 														day={day}
 														period={period}
 														onCellClick={onCellClick}
-														onDeleteCourse={onDeleteCourse}
-														setCurrentCell={setCurrentCell}
-														setLongPressMenu={setLongPressMenu}
+														setPopoverMenu={setPopoverMenu}
 														isHoverCapable={isHoverCapable}
 														isEditable={isEditable}
 													/>
@@ -308,31 +289,30 @@ export function TimeTableCard({
 				isFetchingNextPage={isFetchingNextPage}
 			/>
 
-			{/* 長押しメニュー */}
+			{/* ポップオーバーメニュー */}
 			<AnimatePresence>
-				{longPressMenu && (
-					<LongPressPopover
-						position={longPressMenu.position}
+				{popoverMenu && (
+					<CustomPopover
+						position={popoverMenu.position}
 						onEdit={() => {
-							onCellClick(longPressMenu.day, longPressMenu.period);
+							onCellClick(popoverMenu.day, popoverMenu.period);
 							setCurrentCell({
-								day: longPressMenu.day,
-								period: longPressMenu.period,
+								day: popoverMenu.day,
+								period: popoverMenu.period,
 							});
-							setLongPressMenu(null);
+							setPopoverMenu(null);
 						}}
 						onDelete={() => {
 							const targetSlot = timeSlots.find(
 								(s) =>
-									s.day === longPressMenu.day &&
-									s.period === longPressMenu.period,
+									s.day === popoverMenu.day && s.period === popoverMenu.period,
 							);
 							if (targetSlot?.course) {
 								onDeleteCourse(targetSlot.course.id);
 							}
-							setLongPressMenu(null);
+							setPopoverMenu(null);
 						}}
-						onClose={() => setLongPressMenu(null)}
+						onClose={() => setPopoverMenu(null)}
 					/>
 				)}
 			</AnimatePresence>
