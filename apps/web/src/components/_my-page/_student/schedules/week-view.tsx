@@ -269,10 +269,10 @@ export function WeekView({
 
 									{/* イベント */}
 									{clusters.map((cluster, clusterIndex) => {
-										const visible = cluster.assignments.filter(
+										const visible = cluster.eventAssignments.filter(
 											({ lane }) => lane < MAX_VISIBLE_LANES,
 										);
-										const overflow = cluster.assignments.filter(
+										const overflow = cluster.eventAssignments.filter(
 											({ lane }) => lane >= MAX_VISIBLE_LANES,
 										);
 										// オーバーフロー時はバッジ用に1列分多く取る
@@ -282,7 +282,9 @@ export function WeekView({
 												: Math.min(cluster.laneCount, MAX_VISIBLE_LANES);
 										return (
 											<Fragment
-												key={cluster.assignments[0]?.event.id ?? clusterIndex}
+												key={
+													cluster.eventAssignments[0]?.event.id ?? clusterIndex
+												}
 											>
 												{visible.map(({ event, lane }) => (
 													<WeekEventItem
