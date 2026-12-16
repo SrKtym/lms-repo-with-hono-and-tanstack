@@ -2,12 +2,9 @@ import { DAYS } from "@lms-repo/shared/utils";
 import { ArrowLeft } from "@lms-repo/ui/assets/icons/arrow-left";
 import { ArrowRight } from "@lms-repo/ui/assets/icons/arrow-right";
 import { MoreVertical } from "@lms-repo/ui/assets/icons/more-vertical";
-import { MenuActionButton } from "@lms-repo/ui/components/button";
-import { LongPressPopover } from "@lms-repo/ui/components/popover";
-import { DefaultTooltip } from "@lms-repo/ui/components/tooltip";
+import { CustomPopover } from "@lms-repo/ui/components/popover";
 import type { Event } from "@lms-repo/ui/hooks/use-course-events";
 import { useIsHoverCapable } from "@lms-repo/ui/hooks/use-is-hover-capable";
-import { useLongPress } from "@lms-repo/ui/hooks/use-long-press";
 import * as m from "motion/react-m";
 import { useState } from "react";
 
@@ -29,20 +26,12 @@ interface MonthViewProps {
 interface EventItemProps {
 	event: Event;
 	index: number;
-	deleteSchedule: (scheduleId: string) => void;
-	editSchedule: (scheduleId: string) => void;
-	onLongPress: (event: Event, position: { x: number; y: number }) => void;
+	onSelect: (event: Event, position: { x: number; y: number }) => void;
 }
 
-function EventItem({
-	event,
-	index,
-	deleteSchedule,
-	editSchedule,
-	onLongPress,
-}: EventItemProps) {
+// 月間ビューのイベントアイテム
+function EventItem({ event, index, onSelect }: EventItemProps) {
 	const isHoverCapable = useIsHoverCapable();
-	const { handlers } = useLongPress((position) => onLongPress(event, position));
 
 	return (
 		<m.div
@@ -54,38 +43,28 @@ function EventItem({
 			style={{ backgroundColor: event.theme }}
 			whileHover={{ scale: 1.05 }}
 			whileTap={!isHoverCapable ? { scale: 0.9 } : undefined}
-			{...handlers}
+			onClick={
+				!isHoverCapable
+					? (e) => onSelect(event, { x: e.clientX, y: e.clientY })
+					: undefined
+			}
 		>
 			{event.title}
 			{event.type === "schedule" && (
-				<div className="absolute top-0 right-[-5px] opacity-0 transition-opacity group-hover:opacity-100">
-					<DefaultTooltip
-						triggerElement={
-							<MoreVertical
-								width={24}
-								height={24}
-								className="rounded-full p-1 text-white"
-							/>
-						}
-						content={
-							<div className="flex flex-col gap-1">
-								<MenuActionButton
-									type="edit"
-									onClick={(e) => {
-										e?.stopPropagation();
-										editSchedule(event.id);
-									}}
-								/>
-								<MenuActionButton
-									type="delete"
-									onClick={(e) => {
-										e?.stopPropagation();
-										deleteSchedule(event.id);
-									}}
-								/>
-							</div>
-						}
-					/>
+				<div className="absolute top-[-3px] right-[-5px] opacity-0 transition-opacity group-hover:opacity-100">
+					<m.button
+						type="button"
+						aria-label="メニューボタン"
+						onClick={(e) => {
+							e.stopPropagation();
+							onSelect(event, { x: e.clientX, y: e.clientY });
+						}}
+						whileHover={{ scale: 1.1 }}
+						whileTap={{ scale: 0.9 }}
+						className="cursor-pointer rounded-full p-1 text-white"
+					>
+						<MoreVertical width={22} height={22} />
+					</m.button>
 				</div>
 			)}
 		</m.div>
@@ -98,6 +77,7 @@ function getMonthRange(date: Date) {
 	return { firstDay, lastDay };
 }
 
+// 月表示ビュー
 export function MonthView({
 	currentDate,
 	calendar,
@@ -112,12 +92,21 @@ export function MonthView({
 		x: number;
 		y: number;
 	} | null>(null);
+	const [expandedDays, setExpandedDays] = useState<Set<string>>(new Set());
 
-	// 長押し処理
-	const handleLongPress = (
-		event: Event,
-		position: { x: number; y: number },
-	) => {
+	const toggleDayExpanded = (dayKey: string) => {
+		setExpandedDays((prev) => {
+			const next = new Set(prev);
+			if (next.has(dayKey)) {
+				next.delete(dayKey);
+			} else {
+				next.add(dayKey);
+			}
+			return next;
+		});
+	};
+
+	const handleSelect = (event: Event, position: { x: number; y: number }) => {
 		if (event.type === "schedule") {
 			setSelectedEvent(event);
 			setMenuPosition(position);
@@ -189,6 +178,9 @@ export function MonthView({
 						const events = getEventsForDay(day.date);
 						const isToday = day.isToday;
 						const isCurrentMonth = day.isCurrentMonth;
+						const dayKey = day.date.toDateString();
+						const isExpanded = expandedDays.has(dayKey);
+						const visibleEvents = isExpanded ? events : events.slice(0, 3);
 
 						return (
 							<m.div
@@ -213,20 +205,22 @@ export function MonthView({
 								</div>
 
 								<div className="space-y-1">
-									{events.slice(0, 3).map((event, index) => (
+									{visibleEvents.map((event, index) => (
 										<EventItem
 											key={event.id}
 											event={event}
 											index={index}
-											deleteSchedule={deleteSchedule}
-											editSchedule={editSchedule}
-											onLongPress={handleLongPress}
+											onSelect={handleSelect}
 										/>
 									))}
 									{events.length > 3 && (
-										<div className="text-xs text-gray-500 dark:text-gray-400">
-											+{events.length - 3}件
-										</div>
+										<m.button
+											whileTap={{ scale: 0.95 }}
+											onClick={() => toggleDayExpanded(dayKey)}
+											className="cursor-pointer text-xs text-gray-500 hover:text-gray-700 hover:underline dark:text-gray-400 dark:hover:text-gray-200"
+										>
+											{isExpanded ? "折りたたむ" : `+${events.length - 3}件`}
+										</m.button>
 									)}
 								</div>
 							</m.div>
@@ -235,9 +229,9 @@ export function MonthView({
 				)}
 			</div>
 
-			{/* 長押しポップオーバー */}
+			{/* ポップオーバー */}
 			{selectedEvent && menuPosition && (
-				<LongPressPopover
+				<CustomPopover
 					position={menuPosition}
 					onEdit={() => {
 						if (selectedEvent.type === "schedule") {

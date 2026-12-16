@@ -211,7 +211,8 @@
 	.table__column {
 		@apply text-foreground;
 	}
-	.modal__dialog {
+	.modal__dialog,
+	.drawer__dialog {
 		@apply bg-white/90 backdrop-blur-sm dark:bg-gray-800/90;
 	}
 	/*** hero uiコンポーネント以外の設定 ***/

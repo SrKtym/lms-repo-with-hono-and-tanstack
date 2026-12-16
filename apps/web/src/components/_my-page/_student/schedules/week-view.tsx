@@ -2,15 +2,17 @@ import { DATETIME_FORMAT_CONFIG, DAYS } from "@lms-repo/shared/utils";
 import { ArrowLeft } from "@lms-repo/ui/assets/icons/arrow-left";
 import { ArrowRight } from "@lms-repo/ui/assets/icons/arrow-right";
 import { MoreVertical } from "@lms-repo/ui/assets/icons/more-vertical";
-import { MenuActionButton } from "@lms-repo/ui/components/button";
-import { LongPressPopover } from "@lms-repo/ui/components/popover";
-import { DefaultTooltip } from "@lms-repo/ui/components/tooltip";
+import { CustomPopover } from "@lms-repo/ui/components/popover";
 import type { Event } from "@lms-repo/ui/hooks/use-course-events";
 import { useIsHoverCapable } from "@lms-repo/ui/hooks/use-is-hover-capable";
-import { useLongPress } from "@lms-repo/ui/hooks/use-long-press";
+import {
+	type LaneLayout,
+	layoutEventClusters,
+} from "@lms-repo/ui/utils/calendar-layout";
 import * as m from "motion/react-m";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { CurrentTimeIndicator } from "./current-time-indicator";
+import { OverflowBadge } from "./overflow-badge";
 
 interface WeekDay {
 	date: Date;
@@ -28,29 +30,34 @@ interface WeekViewProps {
 interface WeekEventItemProps {
 	event: Event;
 	events: Event[];
-	deleteSchedule: (scheduleId: string) => void;
-	editSchedule: (scheduleId: string) => void;
-	onLongPress: (event: Event, position: { x: number; y: number }) => void;
+	layout?: LaneLayout;
+	onSelect: (event: Event, position: { x: number; y: number }) => void;
 }
 
+const MAX_VISIBLE_LANES = 3;
+const PX_PER_HOUR = 64;
+
+// 週ビューのイベントアイテム
 function WeekEventItem({
 	event,
 	events,
-	deleteSchedule,
-	editSchedule,
-	onLongPress,
+	layout,
+	onSelect,
 }: WeekEventItemProps) {
 	const startHour = event.startTime.getHours();
 	const startMinute = event.startTime.getMinutes();
 	const endHour = event.endTime.getHours();
 	const endMinute = event.endTime.getMinutes();
 
-	const top = (startHour + startMinute / 60) * 64;
+	const top = (startHour + startMinute / 60) * PX_PER_HOUR;
 	const height =
-		(endHour + endMinute / 60 - (startHour + startMinute / 60)) * 64;
+		(endHour + endMinute / 60 - (startHour + startMinute / 60)) * PX_PER_HOUR;
+
+	const laneCount = layout?.laneCount ?? 1;
+	const lane = layout?.lane ?? 0;
+	const laneWidth = 100 / laneCount;
 
 	const isHoverCapable = useIsHoverCapable();
-	const { handlers } = useLongPress((position) => onLongPress(event, position));
 
 	return (
 		<m.div
@@ -61,52 +68,44 @@ function WeekEventItem({
 				delay: events.indexOf(event) * 0.1,
 				duration: 0.3,
 			}}
-			className="group absolute right-1 left-1 rounded p-1 text-xs text-white"
+			className="group absolute overflow-hidden rounded p-1 text-xs text-white"
 			style={{
 				top: `${top}px`,
 				height: `${height}px`,
 				minHeight: "20px",
+				left: `calc(${lane * laneWidth}% + 2px)`,
+				width: `calc(${laneWidth}% - 4px)`,
 				backgroundColor: event.theme,
 			}}
 			whileHover={{ scale: 1.02, zIndex: 10 }}
 			whileTap={!isHoverCapable ? { scale: 0.9 } : undefined}
-			{...handlers}
+			onClick={
+				!isHoverCapable
+					? (e) => onSelect(event, { x: e.clientX, y: e.clientY })
+					: undefined
+			}
 		>
 			<div className="truncate font-medium">
 				{event.title}
 				{event.type === "schedule" && (
 					<div className="absolute top-0 right-[-5px] opacity-0 transition-opacity group-hover:opacity-100">
-						<DefaultTooltip
-							triggerElement={
-								<MoreVertical
-									width={26}
-									height={26}
-									className="rounded-full p-1 text-white"
-								/>
-							}
-							content={
-								<div className="flex flex-col gap-1">
-									<MenuActionButton
-										type="edit"
-										onClick={(e) => {
-											e?.stopPropagation();
-											editSchedule(event.id);
-										}}
-									/>
-									<MenuActionButton
-										type="delete"
-										onClick={(e) => {
-											e?.stopPropagation();
-											deleteSchedule(event.id);
-										}}
-									/>
-								</div>
-							}
-						/>
+						<m.button
+							type="button"
+							aria-label="メニューボタン"
+							onClick={(e) => {
+								e.stopPropagation();
+								onSelect(event, { x: e.clientX, y: e.clientY });
+							}}
+							whileHover={{ scale: 1.1 }}
+							whileTap={{ scale: 0.9 }}
+							className="cursor-pointer rounded-full p-1 text-white"
+						>
+							<MoreVertical width={22} height={22} />
+						</m.button>
 					</div>
 				)}
 			</div>
-			<div className="text-xs opacity-90">
+			<div className="truncate text-xs opacity-90">
 				{event.startTime.toLocaleTimeString(
 					DATETIME_FORMAT_CONFIG.DIGIT_TIME.defaultLocale,
 					DATETIME_FORMAT_CONFIG.DIGIT_TIME.options,
@@ -118,7 +117,7 @@ function WeekEventItem({
 				)}
 			</div>
 			{event.description && (
-				<div className="mt-1 line-clamp-2 text-xs opacity-90">
+				<div className="mt-1 line-clamp-2 text-xs break-words opacity-90">
 					{event.description}
 				</div>
 			)}
@@ -126,6 +125,7 @@ function WeekEventItem({
 	);
 }
 
+// 週表示ビュー
 export function WeekView({
 	weekData,
 	changeWeek,
@@ -140,10 +140,7 @@ export function WeekView({
 		y: number;
 	} | null>(null);
 
-	const handleLongPress = (
-		event: Event,
-		position: { x: number; y: number },
-	) => {
+	const handleSelect = (event: Event, position: { x: number; y: number }) => {
 		if (event.type === "schedule") {
 			setSelectedEvent(event);
 			setMenuPosition(position);
@@ -217,6 +214,7 @@ export function WeekView({
 				<div className="grid flex-1 grid-cols-7">
 					{weekData.map((day, dayIndex) => {
 						const events = getEventsForDay(day.date);
+						const clusters = layoutEventClusters(events);
 						const isToday = day.isToday;
 
 						return (
@@ -270,16 +268,47 @@ export function WeekView({
 									{isToday && <CurrentTimeIndicator pixelsPerHour={64} />}
 
 									{/* イベント */}
-									{events.map((event) => (
-										<WeekEventItem
-											key={event.id}
-											event={event}
-											events={events}
-											deleteSchedule={deleteSchedule}
-											editSchedule={editSchedule}
-											onLongPress={handleLongPress}
-										/>
-									))}
+									{clusters.map((cluster, clusterIndex) => {
+										const visible = cluster.eventAssignments.filter(
+											({ lane }) => lane < MAX_VISIBLE_LANES,
+										);
+										const overflow = cluster.eventAssignments.filter(
+											({ lane }) => lane >= MAX_VISIBLE_LANES,
+										);
+										// オーバーフロー時はバッジ用に1列分多く取る
+										const laneCount =
+											overflow.length > 0
+												? MAX_VISIBLE_LANES + 1
+												: Math.min(cluster.laneCount, MAX_VISIBLE_LANES);
+										return (
+											<Fragment
+												key={
+													cluster.eventAssignments[0]?.event.id ?? clusterIndex
+												}
+											>
+												{visible.map(({ event, lane }) => (
+													<WeekEventItem
+														key={event.id}
+														event={event}
+														events={events}
+														layout={{ lane, laneCount }}
+														onSelect={handleSelect}
+													/>
+												))}
+												{overflow.length > 0 && (
+													<OverflowBadge
+														overflow={overflow}
+														pixelsPerHour={PX_PER_HOUR}
+														lane={MAX_VISIBLE_LANES}
+														laneCount={laneCount}
+														deleteSchedule={deleteSchedule}
+														editSchedule={editSchedule}
+														showTimeRange
+													/>
+												)}
+											</Fragment>
+										);
+									})}
 								</div>
 							</m.div>
 						);
@@ -287,9 +316,9 @@ export function WeekView({
 				</div>
 			</div>
 
-			{/* 長押しポップオーバー */}
+			{/* ポップオーバー */}
 			{selectedEvent && menuPosition && (
-				<LongPressPopover
+				<CustomPopover
 					position={menuPosition}
 					onEdit={() => {
 						if (selectedEvent.type === "schedule") {
