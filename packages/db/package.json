@@ -16,8 +16,8 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:seed": "IS_SEEDING=true bunx tsx src/seed/index.ts",
 		"test:db:migrate": "bunx drizzle-kit migrate --config=drizzle.config.test.ts",
-		"test:unit": "bun test src/utils/mutation/submissions.test.ts",
-		"test:integration": "bun test src/integration/auth-flow.test.ts"
+		"test:unit": "bun test src/utils/mutation/*.test.ts",
+		"test:integration": "bun test src/integration/*.test.ts"
 	},
 	"dependencies": {
 		"@lms-repo/env": "workspace:*",
