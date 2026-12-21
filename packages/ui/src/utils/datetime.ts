@@ -69,7 +69,7 @@ export function parseDates<
 	const result = { ...(data as Record<string, unknown>) };
 	dateFields.forEach((field) => {
 		const value = data[field];
-		if (typeof value === "string" && value !== "") {
+		if (typeof value === "string" && value.length > 0) {
 			result[field] = new Date(value);
 		}
 	});

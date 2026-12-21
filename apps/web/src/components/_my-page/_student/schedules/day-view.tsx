@@ -215,7 +215,7 @@ export function DayView({
 
 					{/* 現在時刻インジケーター */}
 					{currentDate.toDateString() === new Date().toDateString() && (
-						<CurrentTimeIndicator pixelsPerHour={80} />
+						<CurrentTimeIndicator pixelsPerHour={PX_PER_HOUR} />
 					)}
 
 					{clusters.map((cluster, clusterIndex) => {

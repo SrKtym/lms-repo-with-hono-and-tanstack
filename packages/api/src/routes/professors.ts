@@ -4,6 +4,7 @@ import { registerProfData } from "@lms-repo/db/utils/mutation/professors";
 import { fetchProfData } from "@lms-repo/db/utils/query/professors";
 import { Hono } from "hono";
 import { requireRole } from "../middleware/authorization";
+import { validationHook } from "../middleware/validation";
 import { formSchema } from "../schema/professors";
 
 export const professorsRoute = new Hono<{ Variables: AuthVariables }>()
@@ -12,12 +13,7 @@ export const professorsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/",
 		requireRole("professor", "admin"),
-		zValidator("json", formSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", formSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const { departmentName } = c.req.valid("json");
