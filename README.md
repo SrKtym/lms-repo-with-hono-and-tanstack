@@ -13,17 +13,17 @@
 
 ## 主要な使用技術
 
-- **TypeScript** - 型安全なJavaScript拡張言語で、開発体験を向上させます
+- **TypeScript** - 型安全なJavaScript拡張言語
 - **React** - ユーザーインターフェースを構築するためのJavaScriptライブラリ
-- **TanStack Router** - ファイルベースのルーティングで、完全な型安全性を提供します
-- **TailwindCSS** - ユーティリティファーストのCSSで、迅速なUI開発を可能にします
+- **TanStack Router** - 型安全性の高いReactベースのルータ
+- **TailwindCSS** - ユーティリティファーストのゼロランタイムCSSフレームワーク
 - **Hero UI** - TailwindCSSとReact AriaをベースにしたUIコンポーネントライブラリ
 - **Hono** - 軽量で高性能なWebフレームワーク
-- **Bun** - JavaScriptランタイム環境、パッケージマネージャー、テスト
+- **Bun** - JavaScriptランタイム、パッケージマネージャー、テストツール、ビルドツール
 - **Drizzle** - TypeScript向けのORM
 - **PostgreSQL** - リレーショナルデータベース
 - **Better-Auth** - 認証・認可ライブラリ
-- **Turborepo** - 最適化されたモノレポビルドシステム
+- **Turborepo** - JS/TS向けのモノレポビルドシステム
 - **Biome** - リンター、フォーマッター
 
 使用技術の詳細は以下のページを参照してください。
@@ -31,14 +31,14 @@
 
 ## システム構成図
 
-LMS-repoのシステム構成を以下に示します。フロントエンドとバックエンドはモノレポ内の `apps/web` と `apps/server` に分かれ、いずれもHono RPC（`packages/api`）経由で通信します。認証はBetter-Auth、データベースはPostgreSQL（Drizzle ORM）、ファイルストレージはGCSを利用しています。
+LMS-repoのシステム構成図を以下に示します。このWebシステムは3層アーキテクチャを採用しています。プレゼンテーション層は画面を構成する要素（HTML/CSS/JS）を静的アセットとして扱い、配信します。Cloudflareがこの役割を担います。一方、アプリケーション層はHTMLを生成せず、ブラウザからの非同期リクエスト（fetch等）に対してJSON形式のデータのみを返します。すなわち、この層はWebAPIとして機能します。WebAPIはGoogle Cloud Run上で動作します。データ層にはRDBを採用し、マネージドデータベースとしてSupabaseが利用されています。ほとんどの業務はブラウザ・WebAPI・データベースの3層で完結しますが、一部の業務（ファイルのアップロードやリマインダーの送信など）にオブジェクトストレージ（Google Cloud Storage）やcronジョブスケジューラ（Google Cloud Scheduler）が利用されます。
 
 ![システム構成図](./docs/images/architecture.svg)
 
 ## プロジェクトの構成とデプロイフロー
 
 このプロジェクトの構成は、フロントエンドとバックエンドが1つのリポジトリにまとめられるモノレポ構成となっています。
-apps/webがフロントエンドアプリケーション、apps/serverがバックエンドアプリケーションに該当し、それぞれビルドされた後の成果物がCloudflare、Google Cloud Runにデプロイされます。
+apps/webがフロントエンドアプリケーション、apps/serverがバックエンドアプリケーションに該当します。packages/*はapps/webとapps/serverの依存パッケージです。
 
 ```
 lms-repo-with-hono-and-tanstack/
@@ -72,6 +72,47 @@ lms-repo-with-hono-and-tanstack/
 ├── turbo.json       # Turborepoの設定ファイル
 └── wrangler.jsonc   # Cloudflare Pagesの設定ファイル
 ```
+
+各アプリケーションのビルド後の成果物がCloudflare、Google Cloud Runにデプロイされます。ビルドツールとして前者はVite、後者はBunを用いています。apps/webのビルド手順はシンプルなので深く説明しません。apps/serverのビルド手順は次の図で示します。
+
+```mermaid
+flowchart LR
+    PRUNE["1. Pruneステージ(oven/bun:1.4.3-slim)"]
+    INSTALLER["2. Installerステージ(oven/bun:1.4.3-slim)"]
+    BUILDER["3. Builderステージ(oven/bun:1.4.3-slim)"]
+    RUNNER["4. Runnerステージ(distroless/base-debian13)"]
+
+    PRUNE -->|"out/json/"| INSTALLER
+    INSTALLER -->|"node_modules等"| BUILDER
+    PRUNE -->|"out/full/"| BUILDER
+    BUILDER -->|"server-bytecodeのみ"| RUNNER
+```
+
+apps/serverについては`apps/server/Dockerfile`で定義されたビルド手順に従ってDockerイメージが構築されます。上図のように4段階のビルドステージを経て、モノレポからserverに必要なファイルだけを抽出し、最終的にDistrolessイメージ上で動く単一バイナリを作ります。図中の`out/json/`や`out/full/`は`turbo prune ${APP_NAME} --docker`コマンドで生成される中間成果物です。`out/json/`の中身はAPP_NAMEと各対象パッケージのpackage.jsonです。一方、`out/full/`にはAPP_NAMEと各対象パッケージのソースコード一式が含まれます。前者はInstallerステージに渡されると依存関係のインストールに使用されます。後者はBuilderステージに渡され、Installerステージでインストールされた依存関係（`node_modules`）と合わせてビルドに使用されます。Builderステージでは以下のコマンドを実行し、ソースコード・依存ライブラリ・Bunランタイムを含めたStandalone Binary（単一実行可能バイナリ）を生成します。
+
+```bash
+bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server-bytecode
+```
+
+生成された`server-bytecode`は実行先のマシン上でBunやNode.jsなどのランタイムをインストールしなくても実行できます。`--minify --sourcemap --bytecode`は本番運用に向けた最適化オプションです。`--minify`は空白・改行の削除や変数名の短縮を行い、ファイルサイズを削減します。`--sourcemap`は元のTS/JSの行番号情報をzstd形式で圧縮してバイナリ内に埋め込み、デバッグ時に元のソースコードを参照できるようにします。`--bytecode`はソースコードを事前にJavaScriptCoreのバイトコード（.jsc）へコンパイルし、アプリの起動速度を向上させます。Runnerステージでは`server-bytecode`をDistrolessイメージにコピーし、`CMD`で実行します。Distrolessイメージはシェルやパッケージマネージャを持たない最小構成のため、RUN命令は実行できず、イメージサイズと攻撃面を抑えられます。  
+apps/serverのビルド手順はやや複雑ですが、「Standalone Binary + Distroless」の構成には複数のメリットがあります。まとめると次のようになります。
+
+- 最終イメージが軽量で、Artifact Registry へのプッシュ／プルや Cloud Run のコールドスタートが速くなりやすい
+- 事前バンドル＆バイトコードコンパイルされているため、コンテナ起動時のモジュール解決やパース処理を抑えられる
+- シェルやパッケージマネージャがないため、万一侵入されても任意コマンドを実行されにくい
+
+apps/webとapps/serverのデプロイフローを比較すると次のようになります。
+
+| 観点                         | deploy-cloudflare.yml（フロントエンド）            | deploy-cloud-run.yml（バックエンド）                           |
+| ---------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| 最終成果物                   | 静的アセット（apps/web/dist 内の HTML / CSS / JS） | コンテナイメージ（Distroless + 単一バイナリ server-bytecode）  |
+| ビルド実行場所               | GitHub Actions ランナー上で直接実行                | Docker のマルチステージコンテナ内で実行                        |
+| ビルドツール                 | Vite（vite build）                                 | Bun（bun build --compile --minify --sourcemap --bytecode）     |
+| モノレポの絞り込み           | 全体を bun install し、ビルド時のみ --filter=web   | turbo prune server --docker で必要ファイルだけ事前抽出         |
+| 実行環境（ランタイム）の同梱 | なし（ブラウザで実行されるため不要）               | あり（バイナリに Bun ランタイムを内蔵し、Distroless 上で起動） |
+| 環境変数の注入タイミング     | ビルド時（VITE_* をバンドルに埋め込み）            | デプロイ／実行時（gcloud run deploy --set-env-vars）           |
+| デプロイ先                   | Cloudflare Pages（静的ファイル配信）               | Artifact Registry → Cloud Run（HTTP サーバー起動）             |
+| ビルド手順の複雑さ           | シンプル（1 ジョブ内で install → build → deploy）  | やや複雑（4 ステージ構成・イメージの push が必要）             |
 
 ![デプロイフロー図](./docs/images/deploy-flow.svg)
 
@@ -282,7 +323,7 @@ flowchart TD
 
 | API名                          | メソッド | パス                                                                              | リクエストパラメータ                                                                                   | レスポンス                                            | 機能概要                                                                     |
 | ------------------------------ | -------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
-| 署名付きURL発行                | POST     | /api/courses/:course-id/assignments/:assignment-id/submissions/signed-urls        | path: course-id, assignment-id, body: [{fileName, fileType}]                                           | 200: [{fileName, signedUrl, objectName}]（15分有効）  | GCSへの直接アップロード用の署名付きURLを一括発行します                       |
+| 署名付きURL発行                | POST     | /api/courses/:course-id/assignments/:assignment-id/submissions/signed-urls        | path: course-id, assignment-id, body: [{fileName, fileType, fileSize}]                                 | 200: [{fileName, signedUrl, objectName}]（15分有効）  | GCSへの直接アップロード用の署名付きURLを一括発行します                       |
 | ファイルアップロード（開発用） | POST     | /api/courses/:course-id/assignments/:assignment-id/submissions/upload             | path: course-id, assignment-id, form: files（開発用エミュレータ）                                      | 200: アップロード済みメタデータ一覧                   | GCSエミュレータ環境でファイルを直接アップロードします                        |
 | 提出メタデータ登録             | POST     | /api/courses/:course-id/assignments/:assignment-id/submissions/files              | path: course-id, assignment-id, body: {metadataList: [{objectName, originalName, mimeType, fileSize}]} | 200: 登録結果（ステータスを提出済みに更新）           | アップロード済みファイルのメタデータを一括登録し、提出ステータスを更新します |
 | 提出ファイル一覧取得           | GET      | /api/courses/:course-id/assignments/:assignment-id/submissions/files              | path: course-id, assignment-id                                                                         | 200: 自身のファイルメタデータ一覧                     | ログイン中の学生が提出したファイルのメタデータ一覧を取得します               |
