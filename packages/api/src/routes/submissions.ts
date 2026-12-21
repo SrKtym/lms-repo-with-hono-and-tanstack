@@ -1,7 +1,6 @@
 import { Storage } from "@google-cloud/storage";
 import { zValidator } from "@hono/zod-validator";
 import type { AuthVariables } from "@lms-repo/auth/server";
-
 import {
 	deleteFileAndSyncStatus,
 	deleteTextAndSyncStatus,
@@ -27,6 +26,10 @@ import { env } from "@lms-repo/env/server";
 import { Hono } from "hono";
 import { z } from "zod";
 import { requireAssignmentAccess } from "../middleware/authorization";
+import {
+	validationErrorResponse,
+	validationHook,
+} from "../middleware/validation";
 import {
 	createMetadataSchema,
 	metadataSchema,
@@ -72,12 +75,7 @@ export const submissionsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/signed-urls",
 		requireAssignmentAccess({ allow: ["student"] }),
-		zValidator("json", signedUrlSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", signedUrlSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const courseId = c.req.param("course-id");
@@ -250,12 +248,7 @@ export const submissionsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/upload",
 		requireAssignmentAccess({ allow: ["student"] }),
-		zValidator("form", uploadFormSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("form", uploadFormSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const courseId = c.req.param("course-id");
@@ -298,12 +291,7 @@ export const submissionsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/files",
 		requireAssignmentAccess({ allow: ["student"] }),
-		zValidator("json", metadataSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", metadataSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const courseId = c.req.param("course-id");
@@ -320,8 +308,7 @@ export const submissionsRoute = new Hono<{ Variables: AuthVariables }>()
 			});
 
 			if (!parsed.success) {
-				const firstError = parsed.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
+				return validationErrorResponse(parsed, c);
 			}
 
 			// トランザクション処理（メタデータ登録 + ステータス更新）
@@ -344,12 +331,7 @@ export const submissionsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/text",
 		requireAssignmentAccess({ allow: ["student"] }),
-		zValidator("json", textSubmissionsSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", textSubmissionsSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const { "assignment-id": assignmentId } = c.req.param();
@@ -450,12 +432,7 @@ export const submissionsRoute = new Hono<{ Variables: AuthVariables }>()
 				userId: z.uuidv4(),
 				score: z.number().int().min(0, "点数は0以上の整数でなければなりません"),
 			}),
-			(result, c) => {
-				if (!result.success) {
-					const firstError = result.error.issues[0]?.message;
-					return c.json({ error: firstError }, 400);
-				}
-			},
+			validationHook,
 		),
 		async (c) => {
 			const courseId = c.req.param("course-id");
