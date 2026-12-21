@@ -4,6 +4,7 @@ import { createComments } from "@lms-repo/db/utils/mutation/comments";
 import { fetchCommentsWithAssignment } from "@lms-repo/db/utils/query/comments";
 import { Hono } from "hono";
 import { requireAssignmentAccess } from "../middleware/authorization";
+import { validationHook } from "../middleware/validation";
 import { formSchema } from "../schema/comments";
 
 export const commentsRoute = new Hono<{ Variables: AuthVariables }>()
@@ -12,12 +13,7 @@ export const commentsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/",
 		requireAssignmentAccess(),
-		zValidator("json", formSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", formSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const { "assignment-id": assignmentId } = c.req.param();

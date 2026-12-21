@@ -265,7 +265,9 @@ export function WeekView({
 									))}
 
 									{/* 現在時刻インジケーター - 今日のみ表示 */}
-									{isToday && <CurrentTimeIndicator pixelsPerHour={64} />}
+									{isToday && (
+										<CurrentTimeIndicator pixelsPerHour={PX_PER_HOUR} />
+									)}
 
 									{/* イベント */}
 									{clusters.map((cluster, clusterIndex) => {

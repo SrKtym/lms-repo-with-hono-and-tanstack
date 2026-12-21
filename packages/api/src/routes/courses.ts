@@ -17,6 +17,7 @@ import { fetchMembersByCourseId } from "@lms-repo/db/utils/query/students";
 import { DAYS_EXCEPT_WEEKEND } from "@lms-repo/shared/utils";
 import { Hono } from "hono";
 import { requireCourseAccess, requireRole } from "../middleware/authorization";
+import { validationHook } from "../middleware/validation";
 import { courseSearchQuerySchema, formSchema } from "../schema/courses";
 import { announcementsRoute } from "./announcements";
 import { assignmentsRoute } from "./assignments";
@@ -27,12 +28,7 @@ export const coursesRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/",
 		requireRole("professor", "admin"),
-		zValidator("json", formSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", formSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const courseData = c.req.valid("json");

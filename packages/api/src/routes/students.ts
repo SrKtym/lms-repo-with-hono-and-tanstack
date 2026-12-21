@@ -10,6 +10,7 @@ import RoleChangeRequestEmail from "@lms-repo/emails/components/role-change-requ
 import { env } from "@lms-repo/env/server";
 import { Hono } from "hono";
 import { requireRole } from "../middleware/authorization";
+import { validationHook } from "../middleware/validation";
 import { formSchema } from "../schema/students";
 
 // 学生関連のルート
@@ -52,12 +53,7 @@ export const studentsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/",
 		requireRole("student", "admin"),
-		zValidator("json", formSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", formSchema, validationHook),
 		async (c) => {
 			const { userId } = c.get("session");
 			const { grade, departmentName } = c.req.valid("json");

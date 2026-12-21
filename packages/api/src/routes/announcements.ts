@@ -7,6 +7,7 @@ import NewAnnouncementEmail from "@lms-repo/emails/components/new-announcement-e
 import { env } from "@lms-repo/env/server";
 import { Hono } from "hono";
 import { requireCourseAccess } from "../middleware/authorization";
+import { validationHook } from "../middleware/validation";
 import { formSchema } from "../schema/announcements";
 
 // アナウンスメントに関するロジック
@@ -15,12 +16,7 @@ export const announcementsRoute = new Hono<{ Variables: AuthVariables }>()
 	.post(
 		"/:course-id/announcements",
 		requireCourseAccess({ allow: ["professor", "admin"] }),
-		zValidator("json", formSchema, (result, c) => {
-			if (!result.success) {
-				const firstError = result.error.issues[0]?.message;
-				return c.json({ error: firstError }, 400);
-			}
-		}),
+		zValidator("json", formSchema, validationHook),
 		async (c) => {
 			const { "course-id": courseId } = c.req.param();
 			const announcementData = c.req.valid("json");
