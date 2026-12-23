@@ -5,14 +5,14 @@
 	"scripts": {
 		"build": "bun build ./src/index.ts --outdir dist",
 		"check-types": "tsc --noEmit",
-		"compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server-bytecode",
+		"compile": "bun compile --trim ./src/index.ts --outfile server-aot",
 		"dev": "bun run --hot src/index.ts",
 		"start": "bun run dist/index.mjs"
 	},
 	"dependencies": {
-		"@arcjet/bun": "^1.4.0",
-		"@arcjet/inspect": "^1.4.0",
-		"@arcjet/ip": "^1.4.0",
+		"@arcjet/bun": "^1.17.0",
+		"@arcjet/inspect": "^1.17.0",
+		"@arcjet/ip": "^1.17.0",
 		"@lms-repo/api": "workspace:*",
 		"@lms-repo/auth": "workspace:*",
 		"@lms-repo/db": "workspace:*",
