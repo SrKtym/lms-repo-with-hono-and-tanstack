@@ -29,9 +29,7 @@ export type FileSubmissionsMetadata =
 export type CoursesOptional = "departmentId" | "professorId";
 export type NotificationsOptional = "id" | "createdAt";
 export type FileSubmissionsMetadataOptional =
-	| "assignmentId"
-	| "createdBy"
-	| "bucket";
+	"assignmentId" | "createdBy" | "bucket";
 
 type PartiallyPartial<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 type PickUserDataType = Pick<

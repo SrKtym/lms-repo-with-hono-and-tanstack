@@ -48,8 +48,11 @@ export const fetchAllSubmissionsWithStudentsQueryFn = async (
 		},
 	});
 
-	const data = await res.json();
-	return data;
+	if (res.ok) {
+		const data = await res.json();
+		return data;
+	}
+	throw new Error("Failed to fetch submissions");
 };
 
 // ファイルメタデータ取得用のqueryFn

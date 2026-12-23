@@ -1,8 +1,5 @@
 type DateTimeFormatConfigKey =
-	| "DEFAULT"
-	| "FULL_DATE"
-	| "DIGIT_TIME"
-	| "FULL_DATETIME";
+	"DEFAULT" | "FULL_DATE" | "DIGIT_TIME" | "FULL_DATETIME";
 
 type DateTimeFormatConfig = {
 	options: Intl.DateTimeFormatOptions;

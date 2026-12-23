@@ -12,8 +12,11 @@ export const fetchNotificationsQueryFn = async (
 			offset: offset.toString(),
 		},
 	});
-	const data = await res.json();
-	return parseDatesInArray(data, ["createdAt"]);
+	if (res.ok) {
+		const data = await res.json();
+		return parseDatesInArray(data, ["createdAt"]);
+	}
+	throw new Error("Failed to fetch notifications");
 };
 
 // 通知総数取得用のqueryFn
@@ -28,6 +31,9 @@ export const fetchNotificationsCountQueryFn = async (
 	const res = await client.api.notifications.count.$get({
 		query: queryParams,
 	});
-	const count = await res.json();
-	return count;
+	if (res.ok) {
+		const count = await res.json();
+		return count;
+	}
+	throw new Error("Failed to fetch notifications count");
 };
