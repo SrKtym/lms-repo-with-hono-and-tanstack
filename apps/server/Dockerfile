@@ -1,5 +1,5 @@
 ### Prune ステージ
-FROM oven/bun:1.4.3-slim AS prune
+FROM oven/bun:1.5.0-slim AS prune
 WORKDIR /lms-repo
 
 # 1.turboをインストール
@@ -10,7 +10,7 @@ COPY . .
 RUN turbo prune server --docker
 
 ### Installer ステージ
-FROM oven/bun:1.4.3-slim AS installer
+FROM oven/bun:1.5.0-slim AS installer
 WORKDIR /lms-repo
 
 # 1.プルーンされたlockfileを使用して依存関係をインストール
@@ -18,7 +18,7 @@ COPY --from=prune /lms-repo/out/json/ .
 RUN bun install --frozen-lockfile
 
 ### Build ステージ
-FROM oven/bun:1.4.3-slim AS builder
+FROM oven/bun:1.5.0-slim AS builder
 WORKDIR /lms-repo
 
 # 1.インストールされた依存関係とプルーンされたソースをコピー
@@ -32,11 +32,11 @@ RUN cd apps/server && bun run compile
 FROM gcr.io/distroless/base-debian13 AS runner
 WORKDIR /lms-repo
 
-# 1.Standaloneバイナリ（server-bytecode）をコピー
+# 1.Standaloneバイナリ（server-aot）をコピー
 COPY --from=builder \
     --chown=nonroot:nonroot \
-    /lms-repo/apps/server/server-bytecode \
-    ./apps/server/server-bytecode
+    /lms-repo/apps/server/server-aot \
+    ./apps/server/server-aot
 
 # 2.非rootユーザー（組み込みユーザー）で実行
 USER nonroot:nonroot
@@ -49,4 +49,4 @@ ENV NODE_ENV=production
 ENV PORT=8080
 
 # 5.Standaloneバイナリを実行
-CMD ["./apps/server/server-bytecode"]
+CMD ["./apps/server/server-aot"]
