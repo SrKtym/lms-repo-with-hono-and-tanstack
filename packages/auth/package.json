@@ -13,7 +13,8 @@
 		}
 	},
 	"scripts": {
-		"test": "bun test src/permissions.test.ts"
+		"test:unit": "bun test src/*.test.ts",
+		"check-types": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@lms-repo/emails": "workspace:*",
