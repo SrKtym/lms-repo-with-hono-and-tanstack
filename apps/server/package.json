@@ -5,7 +5,7 @@
 	"scripts": {
 		"build": "bun build ./src/index.ts --outdir dist",
 		"check-types": "tsc --noEmit",
-		"compile": "bun compile --trim ./src/index.ts --outfile server-aot",
+		"compile": "bun build --compile --minify --sourcemap --aot --trim ./src/index.ts --outfile server-aot",
 		"dev": "bun run --hot src/index.ts",
 		"start": "bun run dist/index.mjs"
 	},
