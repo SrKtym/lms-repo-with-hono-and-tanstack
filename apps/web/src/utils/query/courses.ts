@@ -19,8 +19,11 @@ export const fetchCoursesByWeekdayAndPeriodQueryFn = async (
 			offset: offset.toString(),
 		},
 	});
-	const data = await res.json();
-	return data;
+	if (res.ok) {
+		const data = await res.json();
+		return data;
+	}
+	throw new Error("Failed to fetch courses");
 };
 
 // 登録済み講義取得用のqueryFn
