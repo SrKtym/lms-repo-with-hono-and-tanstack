@@ -54,8 +54,7 @@ const storage = new Storage({
 const bucket = storage.bucket(env.GCS_BUCKET_NAME);
 
 type FileMetadata =
-	| FetchFileMetadataByIdReturnType
-	| FetchFileMetadataByUserIdReturnType[number];
+	FetchFileMetadataByIdReturnType | FetchFileMetadataByUserIdReturnType[number];
 
 // エミュレータ環境でバケットが存在しない場合は作成
 async function ensureBucketExists() {

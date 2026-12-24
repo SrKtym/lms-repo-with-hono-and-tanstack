@@ -9,10 +9,12 @@
 			"default": "./src/schema/*.ts"
 		}
 	},
-	"scripts": {},
+	"scripts": {
+		"check-types": "tsc --noEmit"
+	},
 	"dependencies": {
-		"@google-cloud/storage": "^7.19.0",
-		"@hono/zod-validator": "^0.7.6",
+		"@google-cloud/storage": "^9.1.0",
+		"@hono/zod-validator": "^0.9.2",
 		"@lms-repo/auth": "workspace:*",
 		"@lms-repo/db": "workspace:*",
 		"@lms-repo/emails": "workspace:",

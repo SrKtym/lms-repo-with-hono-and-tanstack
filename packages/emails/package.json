@@ -12,7 +12,8 @@
 		}
 	},
 	"scripts": {
-		"email:dev": "email dev --dir ./src/components --port 4000"
+		"email:dev": "email dev --dir ./src/components --port 4000",
+		"check-types": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@lms-repo/env": "workspace:*",
