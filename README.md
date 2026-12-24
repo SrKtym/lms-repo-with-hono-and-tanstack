@@ -106,10 +106,10 @@ apps/serverのビルド手順はやや複雑ですが、「Standalone Binary + D
 2026/12/23 追記：Bun v1.5へのメジャーアップデートに伴い、ビルドコマンドを以下のように変更しました。
 
 ```bash
-bun compile --trim ./src/index.ts --outfile server-aot
+bun build --compile --minify --sourcemap --aot --trim ./src/index.ts --outfile server-aot
 ```
 
-旧コマンドと異なり、こちらはネイティブコード（機械語）まで事前コンパイルします。したがって、JITコンパイラが不要になり、実行時のメモリ使用量や起動時間が削減されます。`--trim`オプションを指定すると、AOT コンパイラがコード全体を静的解析し、使われていないBun/Node.jsの組み込みAPIや内部CLI機能をバイナリから削除します。詳細は[Compiler](https://bun.com/docs/compiler)をご覧ください。ビルド手順についての変更はありません。
+旧コマンドと異なり、こちらはネイティブコード（機械語）まで事前コンパイルします。`--aot`オプションを指定することで事前コンパイル可能になります。したがって、JITコンパイラが不要になり、実行時のメモリ使用量や起動時間が削減されます。`--trim`オプションを指定すると、AOTコンパイラがコード全体を静的解析し、使われていないBun/Node.jsの組み込みAPIや内部CLI機能をバイナリから削除します。詳細は[Compiler](https://bun.com/docs/compiler)をご覧ください。出力ファイルの名前は`server-aot`に変更されていますが、ビルド手順についての変更はありません。
 
 apps/webとapps/serverのデプロイフローを比較すると次のようになります。
 
