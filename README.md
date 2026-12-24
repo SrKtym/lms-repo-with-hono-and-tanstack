@@ -79,9 +79,9 @@ lms-repo-with-hono-and-tanstack/
 
 ```mermaid
 flowchart LR
-    PRUNE["1. Pruneステージ(oven/bun:1.4.3-slim)"]
-    INSTALLER["2. Installerステージ(oven/bun:1.4.3-slim)"]
-    BUILDER["3. Builderステージ(oven/bun:1.4.3-slim)"]
+    PRUNE["1. Pruneステージ(oven/bun:1.5.0-slim)"]
+    INSTALLER["2. Installerステージ(oven/bun:1.5.0-slim)"]
+    BUILDER["3. Builderステージ(oven/bun:1.5.0-slim)"]
     RUNNER["4. Runnerステージ(distroless/base-debian13)"]
 
     PRUNE -->|"out/json/"| INSTALLER
@@ -96,12 +96,20 @@ apps/serverについては`apps/server/Dockerfile`で定義されたビルド手
 bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server-bytecode
 ```
 
-生成された`server-bytecode`は実行先のマシン上でBunやNode.jsなどのランタイムをインストールしなくても実行できます。`--minify --sourcemap --bytecode`は本番運用に向けた最適化オプションです。`--minify`は空白・改行の削除や変数名の短縮を行い、ファイルサイズを削減します。`--sourcemap`は元のTS/JSの行番号情報をzstd形式で圧縮してバイナリ内に埋め込み、デバッグ時に元のソースコードを参照できるようにします。`--bytecode`はソースコードを事前にJavaScriptCoreのバイトコード（.jsc）へコンパイルし、アプリの起動速度を向上させます。Runnerステージでは`server-bytecode`をDistrolessイメージにコピーし、`CMD`で実行します。Distrolessイメージはシェルやパッケージマネージャを持たない最小構成のため、RUN命令は実行できず、イメージサイズと攻撃面を抑えられます。  
+生成された`server-bytecode`は実行先のマシン上でBunやNode.jsなどのランタイムをインストールしなくても実行できます。`--minify --sourcemap --bytecode`は本番運用に向けた最適化オプションです。`--minify`は空白・改行の削除や変数名の短縮を行い、ファイルサイズを削減します。`--sourcemap`は元のTS/JSの行番号情報をzstd形式で圧縮してバイナリ内に埋め込み、デバッグ時に元のソースコードを参照できるようにします。`--bytecode`はソースコードを事前にJavaScriptCoreのバイトコード（.jsc）へコンパイルし、アプリの起動速度を向上させます。Standalone Binaryについての詳細はBun公式ページ（[Single-file executable](https://bun.com/docs/compiler/executables)）を参照してください。Runnerステージでは`server-bytecode`をDistrolessイメージにコピーし、`CMD`で実行します。Distrolessイメージはシェルやパッケージマネージャを持たない最小構成のため、RUN命令は実行できず、イメージサイズと攻撃面を抑えられます。  
 apps/serverのビルド手順はやや複雑ですが、「Standalone Binary + Distroless」の構成には複数のメリットがあります。まとめると次のようになります。
 
 - 最終イメージが軽量で、Artifact Registry へのプッシュ／プルや Cloud Run のコールドスタートが速くなりやすい
 - 事前バンドル＆バイトコードコンパイルされているため、コンテナ起動時のモジュール解決やパース処理を抑えられる
 - シェルやパッケージマネージャがないため、万一侵入されても任意コマンドを実行されにくい
+
+2026/12/23 追記：Bun v1.5へのメジャーアップデートに伴い、ビルドコマンドを以下のように変更しました。
+
+```bash
+bun compile --trim ./src/index.ts --outfile server-aot
+```
+
+旧コマンドと異なり、こちらはネイティブコード（機械語）まで事前コンパイルします。したがって、JITコンパイラが不要になり、実行時のメモリ使用量や起動時間が削減されます。`--trim`オプションを指定すると、AOT コンパイラがコード全体を静的解析し、使われていないBun/Node.jsの組み込みAPIや内部CLI機能をバイナリから削除します。詳細は[Compiler](https://bun.com/docs/compiler)をご覧ください。ビルド手順についての変更はありません。
 
 apps/webとapps/serverのデプロイフローを比較すると次のようになります。
 
@@ -754,6 +762,7 @@ bun run db:seed
 ## 工夫した点・苦労した点
 
 工夫とまでは言えないかもしれませんが、ソフトウェア開発におけるアンチパターンをできるだけ避けて実装してきました。例えば、このプロジェクトでは次に挙げるようなアンチパターンが潜在します。
+
 - Reactコンポーネントの肥大化
 - ReactのProps drilling
 - データベースからリソースを取得する際のN+1問題
