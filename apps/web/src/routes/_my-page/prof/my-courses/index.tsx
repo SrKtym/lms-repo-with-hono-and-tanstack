@@ -132,9 +132,9 @@ function RouteComponent() {
 										}}
 										LinkComponent={
 											<Link
-												to="/prof/my-courses/$course-id"
+												to="/prof/my-courses/$courseId"
 												params={{
-													"course-id": currentCourseData.id,
+													courseId: currentCourseData.id,
 												}}
 											>
 												<DefaultButton size="sm">
