@@ -19,6 +19,7 @@
 		"@lms-repo/db": "workspace:*",
 		"@lms-repo/emails": "workspace:",
 		"@lms-repo/shared": "workspace:*",
+		"google-auth-library": "catalog:",
 		"hono": "catalog:"
 	},
 	"devDependencies": {
