@@ -9,75 +9,50 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as MyPageRouteRouteImport } from './routes/_my-page/route'
-import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as MyPageProfileRouteImport } from './routes/_my-page/profile'
-import { Route as AuthVerifyOtpRouteImport } from './routes/_auth/verify-otp'
-import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
-import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
-import { Route as AuthSetTwofactorRouteImport } from './routes/_auth/set-twofactor'
-import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
-import { Route as AuthRequestResetPasswordRouteImport } from './routes/_auth/request-reset-password'
+import { Route as AuthRouteRouteImport } from './routes/_auth/route'
+import { Route as MyPageRouteRouteImport } from './routes/_my-page/route'
 import { Route as AuthAddPasskeyRouteImport } from './routes/_auth/add-passkey'
-import { Route as MyPageProfRouteRouteImport } from './routes/_my-page/prof/route'
+import { Route as AuthRequestResetPasswordRouteImport } from './routes/_auth/request-reset-password'
+import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
+import { Route as AuthSetTwofactorRouteImport } from './routes/_auth/set-twofactor'
+import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
+import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as AuthVerifyOtpRouteImport } from './routes/_auth/verify-otp'
 import { Route as MyPageStudentRouteRouteImport } from './routes/_my-page/_student/route'
-import { Route as MyPageProfIndexRouteImport } from './routes/_my-page/prof/index'
-import { Route as MyPageAdminIndexRouteImport } from './routes/_my-page/admin/index'
-import { Route as MyPageStudentSchedulesRouteImport } from './routes/_my-page/_student/schedules'
-import { Route as MyPageStudentRegisterCoursesRouteImport } from './routes/_my-page/_student/register-courses'
-import { Route as MyPageStudentNotificationsRouteImport } from './routes/_my-page/_student/notifications'
+import { Route as MyPageProfRouteRouteImport } from './routes/_my-page/prof/route'
+import { Route as MyPageProfileRouteImport } from './routes/_my-page/profile'
 import { Route as MyPageStudentDashboardRouteImport } from './routes/_my-page/_student/dashboard'
-import { Route as MyPageProfMyCoursesIndexRouteImport } from './routes/_my-page/prof/my-courses/index'
+import { Route as MyPageStudentNotificationsRouteImport } from './routes/_my-page/_student/notifications'
+import { Route as MyPageStudentRegisterCoursesRouteImport } from './routes/_my-page/_student/register-courses'
+import { Route as MyPageStudentSchedulesRouteImport } from './routes/_my-page/_student/schedules'
+import { Route as MyPageAdminIndexRouteImport } from './routes/_my-page/admin/index'
+import { Route as MyPageProfIndexRouteImport } from './routes/_my-page/prof/index'
 import { Route as MyPageStudentMyCoursesIndexRouteImport } from './routes/_my-page/_student/my-courses/index'
-import { Route as MyPageProfMyCoursesCourseIdIndexRouteImport } from './routes/_my-page/prof/my-courses/$course-id/index'
+import { Route as MyPageProfMyCoursesIndexRouteImport } from './routes/_my-page/prof/my-courses/index'
 import { Route as MyPageStudentMyCoursesCourseIdIndexRouteImport } from './routes/_my-page/_student/my-courses/$course-id/index'
-import { Route as MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport } from './routes/_my-page/prof/my-courses/$course-id/assignments/index'
+import { Route as MyPageProfMyCoursesCourseIdIndexRouteImport } from './routes/_my-page/prof/my-courses/$course-id/index'
 import { Route as MyPageStudentMyCoursesCourseIdAssignmentsIndexRouteImport } from './routes/_my-page/_student/my-courses/$course-id/assignments/index'
-import { Route as MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/_my-page/prof/my-courses/$course-id/assignments/$assignment-id'
 import { Route as MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/_my-page/_student/my-courses/$course-id/assignments/$assignment-id'
+import { Route as MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport } from './routes/_my-page/prof/my-courses/$course-id/assignments/index'
+import { Route as MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/_my-page/prof/my-courses/$course-id/assignments/$assignment-id'
 
-const MyPageRouteRoute = MyPageRouteRouteImport.update({
-  id: '/_my-page',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const MyPageRouteRoute = MyPageRouteRouteImport.update({
+  id: '/_my-page',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MyPageProfileRoute = MyPageProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => MyPageRouteRoute,
-} as any)
-const AuthVerifyOtpRoute = AuthVerifyOtpRouteImport.update({
-  id: '/verify-otp',
-  path: '/verify-otp',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthSignUpRoute = AuthSignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthSignInRoute = AuthSignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthSetTwofactorRoute = AuthSetTwofactorRouteImport.update({
-  id: '/set-twofactor',
-  path: '/set-twofactor',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const AuthAddPasskeyRoute = AuthAddPasskeyRouteImport.update({
+  id: '/add-passkey',
+  path: '/add-passkey',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthRequestResetPasswordRoute =
@@ -86,18 +61,70 @@ const AuthRequestResetPasswordRoute =
     path: '/request-reset-password',
     getParentRoute: () => AuthRouteRoute,
   } as any)
-const AuthAddPasskeyRoute = AuthAddPasskeyRouteImport.update({
-  id: '/add-passkey',
-  path: '/add-passkey',
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthSetTwofactorRoute = AuthSetTwofactorRouteImport.update({
+  id: '/set-twofactor',
+  path: '/set-twofactor',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthSignInRoute = AuthSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthSignUpRoute = AuthSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthVerifyOtpRoute = AuthVerifyOtpRouteImport.update({
+  id: '/verify-otp',
+  path: '/verify-otp',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const MyPageStudentRouteRoute = MyPageStudentRouteRouteImport.update({
+  id: '/_student',
+  getParentRoute: () => MyPageRouteRoute,
 } as any)
 const MyPageProfRouteRoute = MyPageProfRouteRouteImport.update({
   id: '/prof',
   path: '/prof',
   getParentRoute: () => MyPageRouteRoute,
 } as any)
-const MyPageStudentRouteRoute = MyPageStudentRouteRouteImport.update({
-  id: '/_student',
+const MyPageProfileRoute = MyPageProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => MyPageRouteRoute,
+} as any)
+const MyPageStudentDashboardRoute = MyPageStudentDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => MyPageStudentRouteRoute,
+} as any)
+const MyPageStudentNotificationsRoute =
+  MyPageStudentNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => MyPageStudentRouteRoute,
+  } as any)
+const MyPageStudentRegisterCoursesRoute =
+  MyPageStudentRegisterCoursesRouteImport.update({
+    id: '/register-courses',
+    path: '/register-courses',
+    getParentRoute: () => MyPageStudentRouteRoute,
+  } as any)
+const MyPageStudentSchedulesRoute = MyPageStudentSchedulesRouteImport.update({
+  id: '/schedules',
+  path: '/schedules',
+  getParentRoute: () => MyPageStudentRouteRoute,
+} as any)
+const MyPageAdminIndexRoute = MyPageAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => MyPageRouteRoute,
 } as any)
 const MyPageProfIndexRoute = MyPageProfIndexRouteImport.update({
@@ -105,49 +132,16 @@ const MyPageProfIndexRoute = MyPageProfIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MyPageProfRouteRoute,
 } as any)
-const MyPageAdminIndexRoute = MyPageAdminIndexRouteImport.update({
-  id: '/admin/',
-  path: '/admin/',
-  getParentRoute: () => MyPageRouteRoute,
-} as any)
-const MyPageStudentSchedulesRoute = MyPageStudentSchedulesRouteImport.update({
-  id: '/schedules',
-  path: '/schedules',
-  getParentRoute: () => MyPageStudentRouteRoute,
-} as any)
-const MyPageStudentRegisterCoursesRoute =
-  MyPageStudentRegisterCoursesRouteImport.update({
-    id: '/register-courses',
-    path: '/register-courses',
-    getParentRoute: () => MyPageStudentRouteRoute,
-  } as any)
-const MyPageStudentNotificationsRoute =
-  MyPageStudentNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
-    getParentRoute: () => MyPageStudentRouteRoute,
-  } as any)
-const MyPageStudentDashboardRoute = MyPageStudentDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => MyPageStudentRouteRoute,
-} as any)
-const MyPageProfMyCoursesIndexRoute =
-  MyPageProfMyCoursesIndexRouteImport.update({
-    id: '/my-courses/',
-    path: '/my-courses/',
-    getParentRoute: () => MyPageProfRouteRoute,
-  } as any)
 const MyPageStudentMyCoursesIndexRoute =
   MyPageStudentMyCoursesIndexRouteImport.update({
     id: '/my-courses/',
     path: '/my-courses/',
     getParentRoute: () => MyPageStudentRouteRoute,
   } as any)
-const MyPageProfMyCoursesCourseIdIndexRoute =
-  MyPageProfMyCoursesCourseIdIndexRouteImport.update({
-    id: '/my-courses/$course-id/',
-    path: '/my-courses/$course-id/',
+const MyPageProfMyCoursesIndexRoute =
+  MyPageProfMyCoursesIndexRouteImport.update({
+    id: '/my-courses/',
+    path: '/my-courses/',
     getParentRoute: () => MyPageProfRouteRoute,
   } as any)
 const MyPageStudentMyCoursesCourseIdIndexRoute =
@@ -156,10 +150,10 @@ const MyPageStudentMyCoursesCourseIdIndexRoute =
     path: '/my-courses/$course-id/',
     getParentRoute: () => MyPageStudentRouteRoute,
   } as any)
-const MyPageProfMyCoursesCourseIdAssignmentsIndexRoute =
-  MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport.update({
-    id: '/my-courses/$course-id/assignments/',
-    path: '/my-courses/$course-id/assignments/',
+const MyPageProfMyCoursesCourseIdIndexRoute =
+  MyPageProfMyCoursesCourseIdIndexRouteImport.update({
+    id: '/my-courses/$course-id/',
+    path: '/my-courses/$course-id/',
     getParentRoute: () => MyPageProfRouteRoute,
   } as any)
 const MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute =
@@ -168,17 +162,23 @@ const MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute =
     path: '/my-courses/$course-id/assignments/',
     getParentRoute: () => MyPageStudentRouteRoute,
   } as any)
-const MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute =
-  MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport.update({
-    id: '/my-courses/$course-id/assignments/$assignment-id',
-    path: '/my-courses/$course-id/assignments/$assignment-id',
-    getParentRoute: () => MyPageProfRouteRoute,
-  } as any)
 const MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute =
   MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRouteImport.update({
     id: '/my-courses/$course-id/assignments/$assignment-id',
     path: '/my-courses/$course-id/assignments/$assignment-id',
     getParentRoute: () => MyPageStudentRouteRoute,
+  } as any)
+const MyPageProfMyCoursesCourseIdAssignmentsIndexRoute =
+  MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport.update({
+    id: '/my-courses/$course-id/assignments/',
+    path: '/my-courses/$course-id/assignments/',
+    getParentRoute: () => MyPageProfRouteRoute,
+  } as any)
+const MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute =
+  MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport.update({
+    id: '/my-courses/$course-id/assignments/$assignment-id',
+    path: '/my-courses/$course-id/assignments/$assignment-id',
+    getParentRoute: () => MyPageProfRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -353,11 +353,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_my-page': {
-      id: '/_my-page'
-      path: ''
+    '/': {
+      id: '/'
+      path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof MyPageRouteRouteImport
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth': {
@@ -367,53 +367,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
+    '/_my-page': {
+      id: '/_my-page'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof MyPageRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_my-page/profile': {
-      id: '/_my-page/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof MyPageProfileRouteImport
-      parentRoute: typeof MyPageRouteRoute
-    }
-    '/_auth/verify-otp': {
-      id: '/_auth/verify-otp'
-      path: '/verify-otp'
-      fullPath: '/verify-otp'
-      preLoaderRoute: typeof AuthVerifyOtpRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/sign-up': {
-      id: '/_auth/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof AuthSignUpRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/sign-in': {
-      id: '/_auth/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof AuthSignInRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/set-twofactor': {
-      id: '/_auth/set-twofactor'
-      path: '/set-twofactor'
-      fullPath: '/set-twofactor'
-      preLoaderRoute: typeof AuthSetTwofactorRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/reset-password': {
-      id: '/_auth/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
+    '/_auth/add-passkey': {
+      id: '/_auth/add-passkey'
+      path: '/add-passkey'
+      fullPath: '/add-passkey'
+      preLoaderRoute: typeof AuthAddPasskeyRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/_auth/request-reset-password': {
@@ -423,19 +388,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRequestResetPasswordRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/_auth/add-passkey': {
-      id: '/_auth/add-passkey'
-      path: '/add-passkey'
-      fullPath: '/add-passkey'
-      preLoaderRoute: typeof AuthAddPasskeyRouteImport
+    '/_auth/reset-password': {
+      id: '/_auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/_my-page/prof': {
-      id: '/_my-page/prof'
-      path: '/prof'
-      fullPath: '/prof'
-      preLoaderRoute: typeof MyPageProfRouteRouteImport
-      parentRoute: typeof MyPageRouteRoute
+    '/_auth/set-twofactor': {
+      id: '/_auth/set-twofactor'
+      path: '/set-twofactor'
+      fullPath: '/set-twofactor'
+      preLoaderRoute: typeof AuthSetTwofactorRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/sign-in': {
+      id: '/_auth/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof AuthSignInRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/sign-up': {
+      id: '/_auth/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof AuthSignUpRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/verify-otp': {
+      id: '/_auth/verify-otp'
+      path: '/verify-otp'
+      fullPath: '/verify-otp'
+      preLoaderRoute: typeof AuthVerifyOtpRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
     '/_my-page/_student': {
       id: '/_my-page/_student'
@@ -444,32 +430,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyPageStudentRouteRouteImport
       parentRoute: typeof MyPageRouteRoute
     }
-    '/_my-page/prof/': {
-      id: '/_my-page/prof/'
-      path: '/'
-      fullPath: '/prof/'
-      preLoaderRoute: typeof MyPageProfIndexRouteImport
-      parentRoute: typeof MyPageProfRouteRoute
-    }
-    '/_my-page/admin/': {
-      id: '/_my-page/admin/'
-      path: '/admin'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof MyPageAdminIndexRouteImport
+    '/_my-page/prof': {
+      id: '/_my-page/prof'
+      path: '/prof'
+      fullPath: '/prof'
+      preLoaderRoute: typeof MyPageProfRouteRouteImport
       parentRoute: typeof MyPageRouteRoute
     }
-    '/_my-page/_student/schedules': {
-      id: '/_my-page/_student/schedules'
-      path: '/schedules'
-      fullPath: '/schedules'
-      preLoaderRoute: typeof MyPageStudentSchedulesRouteImport
-      parentRoute: typeof MyPageStudentRouteRoute
+    '/_my-page/profile': {
+      id: '/_my-page/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof MyPageProfileRouteImport
+      parentRoute: typeof MyPageRouteRoute
     }
-    '/_my-page/_student/register-courses': {
-      id: '/_my-page/_student/register-courses'
-      path: '/register-courses'
-      fullPath: '/register-courses'
-      preLoaderRoute: typeof MyPageStudentRegisterCoursesRouteImport
+    '/_my-page/_student/dashboard': {
+      id: '/_my-page/_student/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof MyPageStudentDashboardRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
     '/_my-page/_student/notifications': {
@@ -479,18 +458,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyPageStudentNotificationsRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/_student/dashboard': {
-      id: '/_my-page/_student/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof MyPageStudentDashboardRouteImport
+    '/_my-page/_student/register-courses': {
+      id: '/_my-page/_student/register-courses'
+      path: '/register-courses'
+      fullPath: '/register-courses'
+      preLoaderRoute: typeof MyPageStudentRegisterCoursesRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/prof/my-courses/': {
-      id: '/_my-page/prof/my-courses/'
-      path: '/my-courses'
-      fullPath: '/prof/my-courses/'
-      preLoaderRoute: typeof MyPageProfMyCoursesIndexRouteImport
+    '/_my-page/_student/schedules': {
+      id: '/_my-page/_student/schedules'
+      path: '/schedules'
+      fullPath: '/schedules'
+      preLoaderRoute: typeof MyPageStudentSchedulesRouteImport
+      parentRoute: typeof MyPageStudentRouteRoute
+    }
+    '/_my-page/admin/': {
+      id: '/_my-page/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof MyPageAdminIndexRouteImport
+      parentRoute: typeof MyPageRouteRoute
+    }
+    '/_my-page/prof/': {
+      id: '/_my-page/prof/'
+      path: '/'
+      fullPath: '/prof/'
+      preLoaderRoute: typeof MyPageProfIndexRouteImport
       parentRoute: typeof MyPageProfRouteRoute
     }
     '/_my-page/_student/my-courses/': {
@@ -500,11 +493,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyPageStudentMyCoursesIndexRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/prof/my-courses/$course-id/': {
-      id: '/_my-page/prof/my-courses/$course-id/'
-      path: '/my-courses/$course-id'
-      fullPath: '/prof/my-courses/$course-id/'
-      preLoaderRoute: typeof MyPageProfMyCoursesCourseIdIndexRouteImport
+    '/_my-page/prof/my-courses/': {
+      id: '/_my-page/prof/my-courses/'
+      path: '/my-courses'
+      fullPath: '/prof/my-courses/'
+      preLoaderRoute: typeof MyPageProfMyCoursesIndexRouteImport
       parentRoute: typeof MyPageProfRouteRoute
     }
     '/_my-page/_student/my-courses/$course-id/': {
@@ -514,11 +507,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyPageStudentMyCoursesCourseIdIndexRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/prof/my-courses/$course-id/assignments/': {
-      id: '/_my-page/prof/my-courses/$course-id/assignments/'
-      path: '/my-courses/$course-id/assignments'
-      fullPath: '/prof/my-courses/$course-id/assignments/'
-      preLoaderRoute: typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport
+    '/_my-page/prof/my-courses/$course-id/': {
+      id: '/_my-page/prof/my-courses/$course-id/'
+      path: '/my-courses/$course-id'
+      fullPath: '/prof/my-courses/$course-id/'
+      preLoaderRoute: typeof MyPageProfMyCoursesCourseIdIndexRouteImport
       parentRoute: typeof MyPageProfRouteRoute
     }
     '/_my-page/_student/my-courses/$course-id/assignments/': {
@@ -528,19 +521,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id': {
-      id: '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id'
-      path: '/my-courses/$course-id/assignments/$assignment-id'
-      fullPath: '/prof/my-courses/$course-id/assignments/$assignment-id'
-      preLoaderRoute: typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport
-      parentRoute: typeof MyPageProfRouteRoute
-    }
     '/_my-page/_student/my-courses/$course-id/assignments/$assignment-id': {
       id: '/_my-page/_student/my-courses/$course-id/assignments/$assignment-id'
       path: '/my-courses/$course-id/assignments/$assignment-id'
       fullPath: '/my-courses/$course-id/assignments/$assignment-id'
       preLoaderRoute: typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
+    }
+    '/_my-page/prof/my-courses/$course-id/assignments/': {
+      id: '/_my-page/prof/my-courses/$course-id/assignments/'
+      path: '/my-courses/$course-id/assignments'
+      fullPath: '/prof/my-courses/$course-id/assignments/'
+      preLoaderRoute: typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport
+      parentRoute: typeof MyPageProfRouteRoute
+    }
+    '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id': {
+      id: '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id'
+      path: '/my-courses/$course-id/assignments/$assignment-id'
+      fullPath: '/prof/my-courses/$course-id/assignments/$assignment-id'
+      preLoaderRoute: typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport
+      parentRoute: typeof MyPageProfRouteRoute
     }
   }
 }
