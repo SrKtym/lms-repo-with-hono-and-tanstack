@@ -30,12 +30,12 @@ import { Route as MyPageAdminIndexRouteImport } from './routes/_my-page/admin/in
 import { Route as MyPageProfIndexRouteImport } from './routes/_my-page/prof/index'
 import { Route as MyPageStudentMyCoursesIndexRouteImport } from './routes/_my-page/_student/my-courses/index'
 import { Route as MyPageProfMyCoursesIndexRouteImport } from './routes/_my-page/prof/my-courses/index'
-import { Route as MyPageStudentMyCoursesCourseIdIndexRouteImport } from './routes/_my-page/_student/my-courses/$course-id/index'
-import { Route as MyPageProfMyCoursesCourseIdIndexRouteImport } from './routes/_my-page/prof/my-courses/$course-id/index'
-import { Route as MyPageStudentMyCoursesCourseIdAssignmentsIndexRouteImport } from './routes/_my-page/_student/my-courses/$course-id/assignments/index'
-import { Route as MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/_my-page/_student/my-courses/$course-id/assignments/$assignment-id'
-import { Route as MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport } from './routes/_my-page/prof/my-courses/$course-id/assignments/index'
-import { Route as MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/_my-page/prof/my-courses/$course-id/assignments/$assignment-id'
+import { Route as MyPageStudentMyCoursesCourseIdIndexRouteImport } from './routes/_my-page/_student/my-courses/$courseId/index'
+import { Route as MyPageProfMyCoursesCourseIdIndexRouteImport } from './routes/_my-page/prof/my-courses/$courseId/index'
+import { Route as MyPageStudentMyCoursesCourseIdAssignmentsIndexRouteImport } from './routes/_my-page/_student/my-courses/$courseId/assignments/index'
+import { Route as MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/_my-page/_student/my-courses/$courseId/assignments/$assignmentId'
+import { Route as MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport } from './routes/_my-page/prof/my-courses/$courseId/assignments/index'
+import { Route as MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/_my-page/prof/my-courses/$courseId/assignments/$assignmentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -146,38 +146,38 @@ const MyPageProfMyCoursesIndexRoute =
   } as any)
 const MyPageStudentMyCoursesCourseIdIndexRoute =
   MyPageStudentMyCoursesCourseIdIndexRouteImport.update({
-    id: '/my-courses/$course-id/',
-    path: '/my-courses/$course-id/',
+    id: '/my-courses/$courseId/',
+    path: '/my-courses/$courseId/',
     getParentRoute: () => MyPageStudentRouteRoute,
   } as any)
 const MyPageProfMyCoursesCourseIdIndexRoute =
   MyPageProfMyCoursesCourseIdIndexRouteImport.update({
-    id: '/my-courses/$course-id/',
-    path: '/my-courses/$course-id/',
+    id: '/my-courses/$courseId/',
+    path: '/my-courses/$courseId/',
     getParentRoute: () => MyPageProfRouteRoute,
   } as any)
 const MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute =
   MyPageStudentMyCoursesCourseIdAssignmentsIndexRouteImport.update({
-    id: '/my-courses/$course-id/assignments/',
-    path: '/my-courses/$course-id/assignments/',
+    id: '/my-courses/$courseId/assignments/',
+    path: '/my-courses/$courseId/assignments/',
     getParentRoute: () => MyPageStudentRouteRoute,
   } as any)
 const MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute =
   MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRouteImport.update({
-    id: '/my-courses/$course-id/assignments/$assignment-id',
-    path: '/my-courses/$course-id/assignments/$assignment-id',
+    id: '/my-courses/$courseId/assignments/$assignmentId',
+    path: '/my-courses/$courseId/assignments/$assignmentId',
     getParentRoute: () => MyPageStudentRouteRoute,
   } as any)
 const MyPageProfMyCoursesCourseIdAssignmentsIndexRoute =
   MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport.update({
-    id: '/my-courses/$course-id/assignments/',
-    path: '/my-courses/$course-id/assignments/',
+    id: '/my-courses/$courseId/assignments/',
+    path: '/my-courses/$courseId/assignments/',
     getParentRoute: () => MyPageProfRouteRoute,
   } as any)
 const MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute =
   MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport.update({
-    id: '/my-courses/$course-id/assignments/$assignment-id',
-    path: '/my-courses/$course-id/assignments/$assignment-id',
+    id: '/my-courses/$courseId/assignments/$assignmentId',
+    path: '/my-courses/$courseId/assignments/$assignmentId',
     getParentRoute: () => MyPageProfRouteRoute,
   } as any)
 
@@ -200,12 +200,12 @@ export interface FileRoutesByFullPath {
   '/prof/': typeof MyPageProfIndexRoute
   '/my-courses/': typeof MyPageStudentMyCoursesIndexRoute
   '/prof/my-courses/': typeof MyPageProfMyCoursesIndexRoute
-  '/my-courses/$course-id/': typeof MyPageStudentMyCoursesCourseIdIndexRoute
-  '/prof/my-courses/$course-id/': typeof MyPageProfMyCoursesCourseIdIndexRoute
-  '/my-courses/$course-id/assignments/$assignment-id': typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute
-  '/prof/my-courses/$course-id/assignments/$assignment-id': typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute
-  '/my-courses/$course-id/assignments/': typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute
-  '/prof/my-courses/$course-id/assignments/': typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRoute
+  '/my-courses/$courseId/': typeof MyPageStudentMyCoursesCourseIdIndexRoute
+  '/prof/my-courses/$courseId/': typeof MyPageProfMyCoursesCourseIdIndexRoute
+  '/my-courses/$courseId/assignments/$assignmentId': typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute
+  '/prof/my-courses/$courseId/assignments/$assignmentId': typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute
+  '/my-courses/$courseId/assignments/': typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute
+  '/prof/my-courses/$courseId/assignments/': typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -225,12 +225,12 @@ export interface FileRoutesByTo {
   '/prof': typeof MyPageProfIndexRoute
   '/my-courses': typeof MyPageStudentMyCoursesIndexRoute
   '/prof/my-courses': typeof MyPageProfMyCoursesIndexRoute
-  '/my-courses/$course-id': typeof MyPageStudentMyCoursesCourseIdIndexRoute
-  '/prof/my-courses/$course-id': typeof MyPageProfMyCoursesCourseIdIndexRoute
-  '/my-courses/$course-id/assignments/$assignment-id': typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute
-  '/prof/my-courses/$course-id/assignments/$assignment-id': typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute
-  '/my-courses/$course-id/assignments': typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute
-  '/prof/my-courses/$course-id/assignments': typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRoute
+  '/my-courses/$courseId': typeof MyPageStudentMyCoursesCourseIdIndexRoute
+  '/prof/my-courses/$courseId': typeof MyPageProfMyCoursesCourseIdIndexRoute
+  '/my-courses/$courseId/assignments/$assignmentId': typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute
+  '/prof/my-courses/$courseId/assignments/$assignmentId': typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute
+  '/my-courses/$courseId/assignments': typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute
+  '/prof/my-courses/$courseId/assignments': typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -255,12 +255,12 @@ export interface FileRoutesById {
   '/_my-page/prof/': typeof MyPageProfIndexRoute
   '/_my-page/_student/my-courses/': typeof MyPageStudentMyCoursesIndexRoute
   '/_my-page/prof/my-courses/': typeof MyPageProfMyCoursesIndexRoute
-  '/_my-page/_student/my-courses/$course-id/': typeof MyPageStudentMyCoursesCourseIdIndexRoute
-  '/_my-page/prof/my-courses/$course-id/': typeof MyPageProfMyCoursesCourseIdIndexRoute
-  '/_my-page/_student/my-courses/$course-id/assignments/$assignment-id': typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute
-  '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id': typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute
-  '/_my-page/_student/my-courses/$course-id/assignments/': typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute
-  '/_my-page/prof/my-courses/$course-id/assignments/': typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRoute
+  '/_my-page/_student/my-courses/$courseId/': typeof MyPageStudentMyCoursesCourseIdIndexRoute
+  '/_my-page/prof/my-courses/$courseId/': typeof MyPageProfMyCoursesCourseIdIndexRoute
+  '/_my-page/_student/my-courses/$courseId/assignments/$assignmentId': typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRoute
+  '/_my-page/prof/my-courses/$courseId/assignments/$assignmentId': typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRoute
+  '/_my-page/_student/my-courses/$courseId/assignments/': typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRoute
+  '/_my-page/prof/my-courses/$courseId/assignments/': typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -283,12 +283,12 @@ export interface FileRouteTypes {
     | '/prof/'
     | '/my-courses/'
     | '/prof/my-courses/'
-    | '/my-courses/$course-id/'
-    | '/prof/my-courses/$course-id/'
-    | '/my-courses/$course-id/assignments/$assignment-id'
-    | '/prof/my-courses/$course-id/assignments/$assignment-id'
-    | '/my-courses/$course-id/assignments/'
-    | '/prof/my-courses/$course-id/assignments/'
+    | '/my-courses/$courseId/'
+    | '/prof/my-courses/$courseId/'
+    | '/my-courses/$courseId/assignments/$assignmentId'
+    | '/prof/my-courses/$courseId/assignments/$assignmentId'
+    | '/my-courses/$courseId/assignments/'
+    | '/prof/my-courses/$courseId/assignments/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -308,12 +308,12 @@ export interface FileRouteTypes {
     | '/prof'
     | '/my-courses'
     | '/prof/my-courses'
-    | '/my-courses/$course-id'
-    | '/prof/my-courses/$course-id'
-    | '/my-courses/$course-id/assignments/$assignment-id'
-    | '/prof/my-courses/$course-id/assignments/$assignment-id'
-    | '/my-courses/$course-id/assignments'
-    | '/prof/my-courses/$course-id/assignments'
+    | '/my-courses/$courseId'
+    | '/prof/my-courses/$courseId'
+    | '/my-courses/$courseId/assignments/$assignmentId'
+    | '/prof/my-courses/$courseId/assignments/$assignmentId'
+    | '/my-courses/$courseId/assignments'
+    | '/prof/my-courses/$courseId/assignments'
   id:
     | '__root__'
     | '/'
@@ -337,12 +337,12 @@ export interface FileRouteTypes {
     | '/_my-page/prof/'
     | '/_my-page/_student/my-courses/'
     | '/_my-page/prof/my-courses/'
-    | '/_my-page/_student/my-courses/$course-id/'
-    | '/_my-page/prof/my-courses/$course-id/'
-    | '/_my-page/_student/my-courses/$course-id/assignments/$assignment-id'
-    | '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id'
-    | '/_my-page/_student/my-courses/$course-id/assignments/'
-    | '/_my-page/prof/my-courses/$course-id/assignments/'
+    | '/_my-page/_student/my-courses/$courseId/'
+    | '/_my-page/prof/my-courses/$courseId/'
+    | '/_my-page/_student/my-courses/$courseId/assignments/$assignmentId'
+    | '/_my-page/prof/my-courses/$courseId/assignments/$assignmentId'
+    | '/_my-page/_student/my-courses/$courseId/assignments/'
+    | '/_my-page/prof/my-courses/$courseId/assignments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -500,45 +500,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyPageProfMyCoursesIndexRouteImport
       parentRoute: typeof MyPageProfRouteRoute
     }
-    '/_my-page/_student/my-courses/$course-id/': {
-      id: '/_my-page/_student/my-courses/$course-id/'
-      path: '/my-courses/$course-id'
-      fullPath: '/my-courses/$course-id/'
+    '/_my-page/_student/my-courses/$courseId/': {
+      id: '/_my-page/_student/my-courses/$courseId/'
+      path: '/my-courses/$courseId'
+      fullPath: '/my-courses/$courseId/'
       preLoaderRoute: typeof MyPageStudentMyCoursesCourseIdIndexRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/prof/my-courses/$course-id/': {
-      id: '/_my-page/prof/my-courses/$course-id/'
-      path: '/my-courses/$course-id'
-      fullPath: '/prof/my-courses/$course-id/'
+    '/_my-page/prof/my-courses/$courseId/': {
+      id: '/_my-page/prof/my-courses/$courseId/'
+      path: '/my-courses/$courseId'
+      fullPath: '/prof/my-courses/$courseId/'
       preLoaderRoute: typeof MyPageProfMyCoursesCourseIdIndexRouteImport
       parentRoute: typeof MyPageProfRouteRoute
     }
-    '/_my-page/_student/my-courses/$course-id/assignments/': {
-      id: '/_my-page/_student/my-courses/$course-id/assignments/'
-      path: '/my-courses/$course-id/assignments'
-      fullPath: '/my-courses/$course-id/assignments/'
+    '/_my-page/_student/my-courses/$courseId/assignments/': {
+      id: '/_my-page/_student/my-courses/$courseId/assignments/'
+      path: '/my-courses/$courseId/assignments'
+      fullPath: '/my-courses/$courseId/assignments/'
       preLoaderRoute: typeof MyPageStudentMyCoursesCourseIdAssignmentsIndexRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/_student/my-courses/$course-id/assignments/$assignment-id': {
-      id: '/_my-page/_student/my-courses/$course-id/assignments/$assignment-id'
-      path: '/my-courses/$course-id/assignments/$assignment-id'
-      fullPath: '/my-courses/$course-id/assignments/$assignment-id'
+    '/_my-page/_student/my-courses/$courseId/assignments/$assignmentId': {
+      id: '/_my-page/_student/my-courses/$courseId/assignments/$assignmentId'
+      path: '/my-courses/$courseId/assignments/$assignmentId'
+      fullPath: '/my-courses/$courseId/assignments/$assignmentId'
       preLoaderRoute: typeof MyPageStudentMyCoursesCourseIdAssignmentsAssignmentIdRouteImport
       parentRoute: typeof MyPageStudentRouteRoute
     }
-    '/_my-page/prof/my-courses/$course-id/assignments/': {
-      id: '/_my-page/prof/my-courses/$course-id/assignments/'
-      path: '/my-courses/$course-id/assignments'
-      fullPath: '/prof/my-courses/$course-id/assignments/'
+    '/_my-page/prof/my-courses/$courseId/assignments/': {
+      id: '/_my-page/prof/my-courses/$courseId/assignments/'
+      path: '/my-courses/$courseId/assignments'
+      fullPath: '/prof/my-courses/$courseId/assignments/'
       preLoaderRoute: typeof MyPageProfMyCoursesCourseIdAssignmentsIndexRouteImport
       parentRoute: typeof MyPageProfRouteRoute
     }
-    '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id': {
-      id: '/_my-page/prof/my-courses/$course-id/assignments/$assignment-id'
-      path: '/my-courses/$course-id/assignments/$assignment-id'
-      fullPath: '/prof/my-courses/$course-id/assignments/$assignment-id'
+    '/_my-page/prof/my-courses/$courseId/assignments/$assignmentId': {
+      id: '/_my-page/prof/my-courses/$courseId/assignments/$assignmentId'
+      path: '/my-courses/$courseId/assignments/$assignmentId'
+      fullPath: '/prof/my-courses/$courseId/assignments/$assignmentId'
       preLoaderRoute: typeof MyPageProfMyCoursesCourseIdAssignmentsAssignmentIdRouteImport
       parentRoute: typeof MyPageProfRouteRoute
     }
