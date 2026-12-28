@@ -1,4 +1,4 @@
-import { assignmentFormat } from "@lms-repo/db/schema/service";
+import { assignmentFormat } from "@lms-repo/shared/utils";
 import { z } from "zod";
 
 export const formSchema = z.object({
