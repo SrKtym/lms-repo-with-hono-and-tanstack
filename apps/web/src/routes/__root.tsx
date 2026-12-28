@@ -99,6 +99,8 @@ function NotFoundComponent() {
 
 // エラーコンポーネント
 function ErrorComponent({ error }: ErrorComponentProps) {
+	const errorMessage =
+		error instanceof Error ? error.message : String(error) || "不明なエラー";
 	return (
 		<div className="flex min-h-screen items-center justify-center px-4">
 			<div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8 shadow-lg dark:border-gray-700 dark:bg-gray-800">
@@ -116,9 +118,9 @@ function ErrorComponent({ error }: ErrorComponentProps) {
 					<p className="mb-4 text-gray-600 dark:text-gray-400">
 						申し訳ありません。予期しないエラーが発生しました。
 					</p>
-					{error && (
+					{errorMessage && (
 						<div className="mb-6 rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
-							{error.message || "不明なエラー"}
+							{errorMessage}
 						</div>
 					)}
 				</div>
