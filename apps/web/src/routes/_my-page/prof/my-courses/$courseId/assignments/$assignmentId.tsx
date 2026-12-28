@@ -20,12 +20,10 @@ import { fetchAssignmentQueryFn } from "@/utils/query/assignments";
 import { fetchAllSubmissionsWithStudentsQueryFn } from "@/utils/query/submissions";
 
 export const Route = createFileRoute(
-	"/_my-page/prof/my-courses/$course-id/assignments/$assignment-id",
+	"/_my-page/prof/my-courses/$courseId/assignments/$assignmentId",
 )({
 	component: RouteComponent,
-	loader: async ({
-		params: { "course-id": courseId, "assignment-id": assignmentId },
-	}) => {
+	loader: async ({ params: { courseId, assignmentId } }) => {
 		const [assignment, initialSubmissions] = await Promise.all([
 			queryClient.ensureQueryData({
 				queryKey: ["assignment", courseId, assignmentId],
@@ -54,8 +52,7 @@ export const Route = createFileRoute(
 });
 
 function RouteComponent() {
-	const { "course-id": courseId, "assignment-id": assignmentId } =
-		Route.useParams();
+	const { courseId, assignmentId } = Route.useParams();
 	const { assignment, initialSubmissions } = Route.useLoaderData();
 
 	const propaties = {
@@ -148,9 +145,9 @@ function RouteComponent() {
 				<div>
 					<div className="flex items-center space-x-4">
 						<Link
-							to="/prof/my-courses/$course-id"
+							to="/prof/my-courses/$courseId"
 							params={{
-								"course-id": courseId,
+								courseId,
 							}}
 							className="flex items-center gap-1"
 						>

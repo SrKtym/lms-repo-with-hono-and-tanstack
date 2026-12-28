@@ -1,13 +1,13 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute(
-	"/_my-page/_student/my-courses/$course-id/assignments/",
+	"/_my-page/prof/my-courses/$courseId/assignments/",
 )({
 	beforeLoad: ({ params }) => {
 		throw redirect({
-			to: "/my-courses/$course-id",
+			to: "/prof/my-courses/$courseId",
 			params: {
-				"course-id": params["course-id"],
+				courseId: params.courseId,
 			},
 		});
 	},

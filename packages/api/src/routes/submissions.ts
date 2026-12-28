@@ -23,6 +23,7 @@ import {
 	fetchTextSubmissionsByUserId,
 } from "@lms-repo/db/utils/query/submissions";
 import { env } from "@lms-repo/env/server";
+import { PassThroughClient } from "google-auth-library";
 import { Hono } from "hono";
 import { z } from "zod";
 import { requireAssignmentAccess } from "../middleware/authorization";
@@ -43,11 +44,7 @@ const storage = new Storage({
 	...(env.GCS_EMULATOR_HOST && {
 		apiEndpoint: env.GCS_EMULATOR_HOST,
 		projectId: "dummy-project",
-		credentials: {
-			client_email: "dummy@example.com",
-			private_key:
-				"-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7WJT1m8tY4z\n-----END PRIVATE KEY-----",
-		},
+		authClient: new PassThroughClient(),
 	}),
 });
 
