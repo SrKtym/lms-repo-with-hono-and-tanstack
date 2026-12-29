@@ -1,5 +1,5 @@
 import { formSchema } from "@lms-repo/api/schema/assignments";
-import { assignmentFormat } from "@lms-repo/db/schema/service";
+import { assignmentFormat } from "@lms-repo/shared/utils";
 import { CancelButton, DefaultButton } from "@lms-repo/ui/components/button";
 import { DefaultDrawer } from "@lms-repo/ui/components/drawer";
 import { InputForForm } from "@lms-repo/ui/components/input";

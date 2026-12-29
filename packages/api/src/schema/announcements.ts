@@ -1,4 +1,4 @@
-import { announcementType } from "@lms-repo/db/schema/service";
+import { announcementType } from "@lms-repo/shared/utils";
 import { z } from "zod";
 
 export const formSchema = z.object({

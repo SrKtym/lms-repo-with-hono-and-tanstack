@@ -17,10 +17,10 @@ import { fetchAssignmentsQueryFn } from "@/utils/query/assignments";
 import { fetchRegisteredCoursesQueryFn } from "@/utils/query/courses";
 
 export const Route = createFileRoute(
-	"/_my-page/_student/my-courses/$course-id/",
+	"/_my-page/_student/my-courses/$courseId/",
 )({
 	component: RouteComponent,
-	loader: async ({ params: { "course-id": courseId } }) => {
+	loader: async ({ params: { courseId } }) => {
 		const [courses, announcements, assignments] = await Promise.all([
 			queryClient.ensureQueryData({
 				queryKey: ["registered-courses"],
@@ -41,9 +41,8 @@ export const Route = createFileRoute(
 	},
 	head: ({ match }) => {
 		const courseName =
-			match.loaderData?.courses?.find(
-				({ id }) => id === match.params["course-id"],
-			)?.name || "講義詳細";
+			match.loaderData?.courses?.find(({ id }) => id === match.params.courseId)
+				?.name || "講義詳細";
 
 		return {
 			meta: [
@@ -56,7 +55,7 @@ export const Route = createFileRoute(
 });
 
 function RouteComponent() {
-	const { "course-id": courseId } = Route.useParams();
+	const { courseId } = Route.useParams();
 	const { courses, announcements, assignments } = Route.useLoaderData();
 
 	const coursesWithCoverImage = addCoverImagesToCourses(courses);
@@ -161,10 +160,10 @@ function RouteComponent() {
 										{targetAssignments.map((assignment) => (
 											<Link
 												key={assignment.id}
-												to="/my-courses/$course-id/assignments/$assignment-id"
+												to="/my-courses/$courseId/assignments/$assignmentId"
 												params={{
-													"course-id": courseId,
-													"assignment-id": assignment.id,
+													courseId,
+													assignmentId: assignment.id,
 												}}
 												className="block"
 											>

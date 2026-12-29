@@ -1,3 +1,8 @@
+import {
+	announcementType,
+	assignmentFormat,
+	requirements,
+} from "@lms-repo/shared/utils";
 import { sql } from "drizzle-orm";
 import {
 	boolean,
@@ -14,12 +19,9 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
-export const requirements = ["必修", "選択必修", "任意"] as const;
-export const requirementsEnum = pgEnum("requirements", requirements);
-export const assignmentFormat = ["text", "pdf", "excel", "word", "powerpoint"];
-export const announcementType = ["資料", "アンケート", "その他"];
 const statusList = ["未提出", "提出済み", "評定済み"];
 const notificationType = ["announcement", "assignment", "system"];
+export const requirementsEnum = pgEnum("requirements", requirements);
 
 // 学生テーブル
 export const students = pgTable(

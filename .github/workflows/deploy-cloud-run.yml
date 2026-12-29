@@ -75,13 +75,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      # Google Cloud認証（Workload Identity 連携）
+      # Google Cloud認証（Workload Identity 連携 / Direct Resource Access）
       - name: Google Auth
         id: auth
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: "github-actions@${{ env.PROJECT_ID }}.iam.gserviceaccount.com"
 
       # Google Cloud CLIのセットアップ
       - name: Set up Google Cloud CLI

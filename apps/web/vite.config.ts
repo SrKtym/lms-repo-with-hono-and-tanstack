@@ -1,4 +1,3 @@
-import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -14,27 +13,7 @@ export default defineConfig({
 		react(),
 	],
 	resolve: {
-		alias: [
-			{
-				find: "@lms-repo/ui/globals.css",
-				replacement: path.resolve(
-					__dirname,
-					"../../packages/ui/src/styles/globals.css",
-				),
-			},
-			{
-				find: /^@lms-repo\/ui\/(.*)/,
-				replacement: path.resolve(__dirname, "../../packages/ui/src/$1"),
-			},
-			{
-				find: "@lms-repo/ui",
-				replacement: path.resolve(__dirname, "../../packages/ui/src"),
-			},
-			{
-				find: "@",
-				replacement: path.resolve(__dirname, "src"),
-			},
-		],
+		tsconfigPaths: true,
 	},
 	server: {
 		host: true,

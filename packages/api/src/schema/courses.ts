@@ -1,5 +1,4 @@
-import { requirements } from "@lms-repo/db/schema/service";
-import { DAYS_EXCEPT_WEEKEND } from "@lms-repo/shared/utils";
+import { DAYS_EXCEPT_WEEKEND, requirements } from "@lms-repo/shared/utils";
 import { z } from "zod";
 
 export const formSchema = z.object({

@@ -18,7 +18,7 @@
 		"@lms-repo/db": "workspace:*",
 		"@lms-repo/env": "workspace:*",
 		"dotenv": "catalog:",
-		"google-auth-library": "^11.0.2",
+		"google-auth-library": "catalog:",
 		"hono": "catalog:",
 		"zod": "catalog:"
 	},
