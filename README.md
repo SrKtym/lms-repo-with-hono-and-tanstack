@@ -142,7 +142,7 @@ sequenceDiagram
     Dev->>GHA: main ブランチへの push
     Note over GHA: lint ジョブ（biome ci .）成功後に deploy-server を開始
 
-    rect rgb(235, 243, 255)
+    rect rgb(59, 130, 246, 0.12)
         Note over GHA,WIF: 1. Workload Identity 連携による認証（Direct Resource Access）
         GHA->>OIDC: OIDC JWT の発行を要求（id-token: write）
         OIDC-->>GHA: 署名付き OIDC JWT を返却<br/>(sub / repository / ref 等のクレームを含む)
@@ -158,7 +158,7 @@ sequenceDiagram
         end
     end
 
-    rect rgb(235, 248, 238)
+    rect rgb(34, 197, 94, 0.12)
         Note over GHA,AR: 2. イメージのビルドとプッシュ
         GHA->>GHA: setup-gcloud@v2 & gcloud auth configure-docker
         GHA->>GHA: docker build（apps/server/Dockerfile）
@@ -166,7 +166,7 @@ sequenceDiagram
         AR-->>GHA: イメージの保存完了
     end
 
-    rect rgb(245, 238, 250)
+    rect rgb(168, 85, 247, 0.12)
         Note over GHA,CR: 3. Cloud Run へのデプロイ
         GHA->>GHA: prod-ca-2021.crt を Base64 エンコード
         GHA->>CR: gcloud run deploy（--image / --set-env-vars）
