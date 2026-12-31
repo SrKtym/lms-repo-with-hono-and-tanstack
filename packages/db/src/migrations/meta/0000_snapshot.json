@@ -1,5 +1,5 @@
 {
-	"id": "dd3f5f41-7762-40fd-98f0-233d7736b6a8",
+	"id": "694ac068-be0d-4712-941e-9038a87e11cf",
 	"prevId": "00000000-0000-0000-0000-000000000000",
 	"version": "7",
 	"dialect": "postgresql",
@@ -1765,7 +1765,7 @@
 				},
 				"score_range": {
 					"name": "score_range",
-					"value": "\n\t\t\t\tCASE \n\t\t\t\t\tWHEN \"submission_status\".\"status\" IN ('未提出', '提出済み') THEN \"submission_status\".\"score\" IS NULL\n\t\t\t\t\tWHEN \"submission_status\".\"status\" = '評定済み' THEN \"submission_status\".\"score\" >= 0 AND \"submission_status\".\"score\" <= 100\n\t\t\t\tEND\n\t\t\t"
+					"value": "\n\t\t\t\tCASE \n\t\t\t\t\tWHEN \"submission_status\".\"status\" IN ('未提出', '提出済み') THEN \"submission_status\".\"score\" IS NULL\n\t\t\t\t\tWHEN \"submission_status\".\"status\" = '評定済み' THEN \"submission_status\".\"score\" >= 0 AND \"submission_status\".\"score\" <= 100\n\t\t\t\t\tELSE NULL\n\t\t\t\tEND\n\t\t\t"
 				}
 			},
 			"isRLSEnabled": false

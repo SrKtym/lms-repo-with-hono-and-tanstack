@@ -318,6 +318,7 @@ export const submissionStatus = pgTable(
 				CASE 
 					WHEN ${t.status} IN ('未提出', '提出済み') THEN ${t.score} IS NULL
 					WHEN ${t.status} = '評定済み' THEN ${t.score} >= 0 AND ${t.score} <= 100
+					ELSE NULL
 				END
 			`,
 		),
