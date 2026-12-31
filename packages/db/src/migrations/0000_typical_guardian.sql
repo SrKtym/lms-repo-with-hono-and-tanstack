@@ -221,6 +221,7 @@ CREATE TABLE "submission_status" (
 				CASE 
 					WHEN "submission_status"."status" IN ('未提出', '提出済み') THEN "submission_status"."score" IS NULL
 					WHEN "submission_status"."status" = '評定済み' THEN "submission_status"."score" >= 0 AND "submission_status"."score" <= 100
+					ELSE NULL
 				END
 			)
 );

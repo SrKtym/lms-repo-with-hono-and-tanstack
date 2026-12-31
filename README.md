@@ -4,12 +4,10 @@
 
 - このプロジェクトは、[Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack)をベースに構築されています。
 - LMS-repoは、大学現場において学生と教員それぞれの学習・教育環境を向上させることを目的とした学習管理システムです。このWebサービスの対象ユーザーは大学生および大学教授を想定しています。ユーザーの属性に基づき、提供されるサービスは異なります。現時点でLMS-repoが提供するサービスは以下に列挙するとおりです。
-
   | 属性 |                                   機能                                   |
   | ---- | :----------------------------------------------------------------------: |
   | 学生 | 履修登録、時間割の作成、スケジュールの作成・編集、課題の提出、通知の受信 |
   | 教員 |    講義の作成、アナウンスメントの作成、課題の作成、学生の提出物の採点    |
-
 - デフォルトでは、新規登録時にユーザーは学生として登録されます。教員用の登録機能は未実装ですが、学生アカウントから教員アカウントへ切り替えできるように管理者へ変更申請できる機能を用意してあります。承認されれば教員アカウントでサービスを利用できます。
 - アプリの使用例を確認したい場合は、ホームページの「チュートリアル」をご確認ください。
 
@@ -115,9 +113,9 @@ apps/webとapps/serverのデプロイフローを比較すると次のように�
 
 | 観点                         | deploy-cloudflare.yml（フロントエンド）            | deploy-cloud-run.yml（バックエンド）                           |
 | ---------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
-| 最終成果物                   | 静的アセット（apps/web/dist 内の HTML / CSS / JS） | コンテナイメージ（Distroless + 単一バイナリ server-bytecode）  |
+| 最終成果物                   | 静的アセット（apps/web/dist 内の HTML / CSS / JS） | コンテナイメージ（Distroless + 単一バイナリ）                  |
 | ビルド実行場所               | GitHub Actions ランナー上で直接実行                | Docker のマルチステージコンテナ内で実行                        |
-| ビルドツール                 | Vite（vite build）                                 | Bun（bun build --compile --minify --sourcemap --bytecode）     |
+| ビルドツール                 | Vite（vite build）                                 | Bun（bun build --compile --bytecode または --aot）             |
 | モノレポの絞り込み           | 全体を bun install し、ビルド時のみ --filter=web   | turbo prune server --docker で必要ファイルだけ事前抽出         |
 | 実行環境（ランタイム）の同梱 | なし（ブラウザで実行されるため不要）               | あり（バイナリに Bun ランタイムを内蔵し、Distroless 上で起動） |
 | 環境変数の注入タイミング     | ビルド時（VITE_* をバンドルに埋め込み）            | デプロイ／実行時（gcloud run deploy --set-env-vars）           |
@@ -125,6 +123,58 @@ apps/webとapps/serverのデプロイフローを比較すると次のように�
 | ビルド手順の複雑さ           | シンプル（1 ジョブ内で install → build → deploy）  | やや複雑（4 ステージ構成・イメージの push が必要）             |
 
 ![デプロイフロー図](./docs/images/deploy-flow.svg)
+
+### Workload Identity 連携を用いた Cloud Run デプロイの流れ
+
+上の「CI/CDパイプライン」図に書ききれない`deploy-cloud-run.yml`の詳細は、以下のシーケンス図に示します。長期のサービスアカウントキーをリポジトリのSecretsに保存せず、GitHubのOIDCトークンとGoogle CloudのWorkload Identity連携（WIF）のDirect Resource Access方式を使って短命のフェデレーションアクセストークンを取得し、Artifact RegistryへのイメージpushとCloud Runへのデプロイを行います。
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Dev as 開発者
+    participant GHA as GitHub Actions<br/>Runner / auth@v2
+    participant OIDC as GitHub OIDC<br/>Provider
+    participant STS as Google Cloud<br/>Security Token Service
+    participant WIF as Google Cloud<br/>Workload Identity Federation
+    participant AR as Artifact Registry
+    participant CR as Cloud Run
+
+    Dev->>GHA: main ブランチへの push
+    Note over GHA: lint ジョブ（biome ci .）成功後に deploy-server を開始
+
+    rect rgb(59, 130, 246, 0.12)
+        Note over GHA,WIF: 1. Workload Identity 連携による認証（Direct Resource Access）
+        GHA->>OIDC: OIDC JWT の発行を要求（id-token: write）
+        OIDC-->>GHA: 署名付き OIDC JWT を返却<br/>(sub / repository / ref 等のクレームを含む)
+        GHA->>STS: OIDC JWT と WORKLOAD_IDENTITY_PROVIDER を送信
+        STS->>WIF: プロバイダ設定（属性マッピング・属性条件）を参照して検証
+        Note over WIF: 属性条件:<br/>attribute.repository == "SrKtym/lms-repo-with-hono-and-tanstack"<br/>&& assertion.ref == "refs/heads/main"
+        alt 条件一致（対象リポジトリの main ブランチ）
+            WIF-->>STS: 検証成功
+            STS-->>GHA: 短命のフェデレーションアクセストークンを返却
+        else 条件不一致（別リポジトリ / 別ブランチ）
+            WIF-->>STS: 検証失敗
+            STS-->>GHA: 認証拒否（トークン発行せず終了）
+        end
+    end
+
+    rect rgb(34, 197, 94, 0.12)
+        Note over GHA,AR: 2. イメージのビルドとプッシュ
+        GHA->>GHA: setup-gcloud@v2 & gcloud auth configure-docker
+        GHA->>GHA: docker build（apps/server/Dockerfile）
+        GHA->>AR: docker push（フェデレーションアクセストークンで認証）
+        AR-->>GHA: イメージの保存完了
+    end
+
+    rect rgb(168, 85, 247, 0.12)
+        Note over GHA,CR: 3. Cloud Run へのデプロイ
+        GHA->>GHA: prod-ca-2021.crt を Base64 エンコード
+        GHA->>CR: gcloud run deploy（--image / --set-env-vars）
+        CR->>AR: 最新コンテナイメージを Pull
+        AR-->>CR: イメージを返却
+        CR-->>GHA: 新リビジョン起動・デプロイ完了
+    end
+```
 
 ## 画面構成図
 
